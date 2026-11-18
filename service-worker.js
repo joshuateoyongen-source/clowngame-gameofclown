@@ -2,15 +2,16 @@
 // Generated from the project's CSV file list.
 // The first online visit downloads the listed game assets for offline use.
 
-const CACHE_NAME = "clown-game-offline-v6";
+const CACHE_NAME = "clown-game-offline-v7";
 const ASSET_MANIFEST_VERSION = "24dfe88658e9";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./script.js",
   "./clown-run.js",
+  "./clown-beginner.js",
+  "./christmas.js",
   "./style.css",
-  "./manifest.json",
   "./offline-assets.json"
 ];
 
@@ -44,8 +45,6 @@ const ASSETS_TO_CACHE = [
   "bot-images/thegoat.png",
   "bot-images/vander.png",
   "bot-images/viperate.png",
-  "breakfx/cggocbreak1.mp3",
-  "breakfx/cggocbreak2.mp3",
   "duelsmusic/bell-ring.mp3",
   "duelsmusic/cggocduel.mp3",
   "duelsmusic/cggocduelsmusic.mp3",
@@ -1381,54 +1380,32 @@ self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
 
-    // Cache the main app files first so the basic game shell is available.
+    // Essential app shell must be available for an offline launch.
     for (const path of APP_SHELL) {
       try {
-        const url = new URL(path, self.registration.scope);
-        const response = await fetch(url, { cache: "reload" });
+        const url=new URL(path,self.registration.scope);
+        const response=await fetch(url,{cache:'reload'});
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        await cache.put(url, response.clone());
-      } catch (error) {
-        console.error("[Clown Game] Could not cache app-shell file:", path, error);
-        throw error;
+        await cache.put(url,response.clone());
+      } catch(error) {
+        console.warn('[Clown Game] Optional shell resource unavailable:',path,error);
+        if (['./index.html','./script.js','./clown-run.js','./clown-beginner.js','./christmas.js','./style.css'].includes(path)) throw error;
       }
     }
-
-        // Load the automatically generated image manifest.
-    const manifestUrl = new URL(
-      "./offline-assets.json",
-      self.registration.scope
-    );
-
-    const manifestResponse = await cache.match(manifestUrl);
-
-    if (!manifestResponse) {
-      throw new Error("Offline image manifest was not cached.");
-    }
-
-    const dynamicImageAssets = await manifestResponse.json();
-
-    if (!Array.isArray(dynamicImageAssets)) {
-      throw new Error("Offline image manifest is not a valid array.");
-    }
-
-    // Keep the other manually listed assets, but replace
-    // the old manually maintained image list with the new one.
-    const allAssetsToCache = [
-      ...new Set([
-        ...ASSETS_TO_CACHE.filter(path => !path.startsWith("images/")),
-        ...dynamicImageAssets
-      ])
-    ];
-
-    console.log(
-      `[Clown Game] Preparing to cache ${allAssetsToCache.length} assets.`
-    );
-
+    // Optional media may be missing on a deployment; never abort installation for them.
+    let dynamicImageAssets=[];
+    try {
+      const response=await cache.match(new URL('./offline-assets.json',self.registration.scope));
+      if(response){const assets=await response.json();if(Array.isArray(assets))dynamicImageAssets=assets;}
+    }catch(error){console.warn('[Clown Game] Optional image manifest unavailable:',error);}
+    const allAssetsToCache=[...new Set([
+      ...ASSETS_TO_CACHE.filter(path=>!path.startsWith('images/')&&!path.startsWith('breakfx/')),
+      ...dynamicImageAssets,
+      'horrormusic/merchant.png'
+    ])];
+    const batchSize=20;
+    const failedAssets=[];
     // Cache assets in small batches.
-    const batchSize = 20;
-    const failedAssets = [];
-
     for (let i = 0; i < allAssetsToCache.length; i += batchSize) {
       const batch = allAssetsToCache.slice(i, i + batchSize);
       await Promise.all(batch.map(async (path) => {

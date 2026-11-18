@@ -8190,61 +8190,6 @@ nextButton.addEventListener(
 
 
 
-// ================================
-// Break SOUND EFFECTS
-// ================================
-
-const ambientSounds = [
-    "breakfx/cggocbreak1.mp3",
-    "breakfx/cggocbreak2.mp3"
-];
-
-const ambientVolume = 0.035;
-
-// Random interval between 2 and 4 minutes
-const ambientMinDelay = 180000; // 3 minutes normally at 180,000
-const ambientMaxDelay = 360000; // 6 minutes normally at 360,000
-
-
-function playRandomAmbientSound() {
-
-    // Choose one of the two sound effects randomly
-    const randomSound =
-        ambientSounds[Math.floor(Math.random() * ambientSounds.length)];
-
-    // Create a new audio object
-    const ambientAudio = new Audio(randomSound);
-
-    // Set volume to 0.02
-    ambientAudio.volume = ambientVolume;
-
-    // Play the sound
-    ambientAudio.play().catch(() => {
-        // Ignore autoplay errors
-    });
-
-    // Choose a random delay between 2 and 4 minutes
-    const nextDelay =
-        Math.random() * (ambientMaxDelay - ambientMinDelay)
-        + ambientMinDelay;
-
-    // Schedule the next ambient sound
-    setTimeout(playRandomAmbientSound, nextDelay);
-}
-
-
-// Start the first ambient sound after a random
-// 2–4 minute delay
-const firstAmbientDelay =
-    Math.random() * (ambientMaxDelay - ambientMinDelay)
-    + ambientMinDelay;
-
-setTimeout(playRandomAmbientSound, firstAmbientDelay);
-
-
-
-
-
 // ==========================================
 // BACKGROUND MUSIC
 // ==========================================
@@ -13013,9 +12958,7 @@ if (editConventionButton) {
                 try {
                     await database.ref(`parties/${candidate}`).set(partyData);
                     createdCode = candidate;
-                    if (!document.body.classList.contains('clown-run-active')) {
-    breakSound.play();
-};
+    
                 } catch (error) {
                     lastError = error;
                     if (error.code !== "PERMISSION_DENIED" && error.code !== "PERMISSION_DENIED: Permission denied") throw error;
