@@ -6833,8 +6833,10 @@ function updateSleighBells() {
     partyDuelsMusicActive ||
     !useEvolvingMusic
 ) {
-        stopSleighBells();
-        return;
+        if (!sleighBell.paused || lastBellBeat !== -1) {
+    stopSleighBells();
+}
+return;
     }
 
     // Follow whichever track is currently the main audio.
@@ -6880,11 +6882,19 @@ if (doubleSpeedBells || beat % 4 === 0 || beat % 4 === 2) {
 
 // Run the beat checker throughout the game.
 function sleighBellLoop() {
-    updateSleighBells();
-    requestAnimationFrame(sleighBellLoop);
+    if (!document.hidden) {
+        updateSleighBells();
+    } else if (!sleighBell.paused) {
+        stopSleighBells();
+    }
+
+    setTimeout(
+        sleighBellLoop,
+        document.hidden ? 1000 : 25
+    );
 }
 
-requestAnimationFrame(sleighBellLoop);
+setTimeout(sleighBellLoop, 0);
 
 // Block normal soundtrack playback during Clown Surviveal.
 window.clownSurvivealAudioOnly = false;
@@ -7144,7 +7154,7 @@ const clownfishGuide = {
         ],
 
         similarSpecies:
-            "Pacificus, Sandarancinos",
+            "Pacificus, Perideraion, Sandarancinos",
 
         extraNotes:
             "Keoki Stenders prefer Pacificus hehehe."
@@ -7364,7 +7374,7 @@ const clownfishGuide = {
         ],
 
         similarSpecies:
-            "Chagosensis",
+            "Chagosensis, Clarkii",
 
         extraNotes:
             "Professional Clown Gamers abbreviate this species as 'Bih'."
@@ -7393,7 +7403,7 @@ const clownfishGuide = {
         ],
 
         similarSpecies:
-            "Allardi, Chrysopterus, Latifaciatus, Maohiensis,Tricinctus",
+            "Allardi, Chrysopterus, Latifaciatus, Maohiensis, Tricinctus",
 
         extraNotes:
             "Clarkii Malu"
@@ -7511,7 +7521,7 @@ const clownfishGuide = {
         ],
 
         similarSpecies:
-            "Chrysargyrus, Clarkii, Milii",
+            "Chrysargyrus, Clarkii, Milii, Snyderi",
 
         extraNotes:
             "What a Nippon Clown this Clown is!"   
@@ -7658,7 +7668,7 @@ const clownfishGuide = {
         ],
 
         similarSpecies:
-            "Akallopisos, Pacificus, Thiellei",
+            "Thiellei",
 
         extraNotes:
             "Nobody jokes around like the Circus Crown."  
@@ -7754,7 +7764,7 @@ const clownfishGuide = {
         ],
 
         similarSpecies:
-            "None",
+            "Akallopisos, Pacificus",
 
         extraNotes:
             "Perideraion Clowns are commonly known as Pink Skunk Clowns, even though they are not Pink, and they are not true skunks. A genuine identity crisis!"  
@@ -7903,7 +7913,7 @@ const clownfishGuide = {
         ],
 
         similarSpecies:
-            "Clarkii, Chrysargyrus",
+            "Clarkii, Chrysargyrus, Japonicus",
 
         extraNotes:
             "Tricinctus and Bicinctus are NOT closely related other than being in the same genus."  
@@ -8197,11 +8207,14 @@ nextButton.addEventListener(
 
 let currentTrack = 0;
 
-const audio1 =
-    document.getElementById("background-music-1");
+const audio1 = new Audio();
+const audio2 = new Audio();
 
-const audio2 =
-    document.getElementById("background-music-2");
+audio1.preload = "auto";
+audio2.preload = "auto";
+
+audio1.volume = musicVolume;
+audio2.volume = 0;
 
 let activeAudio = audio1;
 
@@ -8312,23 +8325,6 @@ resumeAudio.play().catch(error => {
     }
 };
 
-
-
-// ==========================================
-// PRELOAD ALL MUSIC
-// ==========================================
-
-const preloadedMusic =
-    musicTracks.map(src => {
-
-        const audio = new Audio();
-
-        audio.src = src;
-        audio.preload = "auto";
-
-        return audio;
-
-    });
 
 
 // ==========================================
@@ -8473,6 +8469,8 @@ function startCrossfade() {
                 activeAudio.currentTime = 0;
 
                 [activeAudio, nextAudio] = [nextAudio, activeAudio];
+                activeAudio.volume = musicVolume;
+nextAudio.volume = 0;
 
 lastBellBeat = -1;
 lastBellTrack = '';
@@ -8515,9 +8513,9 @@ function checkForTransition() {
         activeAudio.duration -
         activeAudio.currentTime;
 
-    if (remainingTime <= 0.5) {
-        playNextTrack();
-    }
+    if (remainingTime <= 1.0) {
+    playNextTrack();
+}
 }
 
 
@@ -8535,6 +8533,7 @@ document.addEventListener("keydown", startMusic);
 // ==========================================
 
 audio1.addEventListener("ended", function () {
+    if (audio1 !== activeAudio || transitionStarted) return;
     if (clownRunMusicMuted) return;
 
     if (!useEvolvingMusic) return;
@@ -8546,6 +8545,7 @@ audio1.addEventListener("ended", function () {
 });
 
 audio2.addEventListener("ended", function () {
+    if (audio2 !== activeAudio || transitionStarted) return;
     if (clownRunMusicMuted) return;
 
     if (!useEvolvingMusic) return;
@@ -8572,6 +8572,19 @@ const backgroundFishContainer =
 
 
 function createBackgroundFish() {
+    if (document.body.classList.contains("battery-saver")) {
+    return;
+}
+    if (document.body.classList.contains("battery-saver")) {
+    return;
+}
+    if (
+    document.hidden ||
+    document.body.classList.contains("clown-run-active") ||
+    !document.getElementById("clown-case-screen").hidden
+) {
+    return;
+}
 
     // The visual effect waits harmlessly if the fish database has not been added.
     if (!Array.isArray(fish) || fish.length === 0) return;
@@ -8724,7 +8737,7 @@ animation.play();
 
 setInterval(
     createBackgroundFish,
-    9000
+    15000
 );
 
 
@@ -8809,14 +8822,37 @@ document.addEventListener("keydown", function(event) {
 let wheelLastIndex = 0;
 let wheelMoveTimer = null;
 
+let nextWheelFrame = 0;
 function updateWheelControls() {
+    const now = performance.now();
+
+const interval =
+    1000 / (window.clownSettings?.fps || 60);
+
+if (now < nextWheelFrame - 0.5) {
+    requestAnimationFrame(updateWheelControls);
+    return;
+}
+
+if (
+    !nextWheelFrame ||
+    now - nextWheelFrame > interval
+) {
+    nextWheelFrame = now;
+}
+
+nextWheelFrame += interval;
+    if (document.hidden) {
+    setTimeout(updateWheelControls, 1000);
+    return;
+}
     const gamepads = navigator.getGamepads();
     const wheel = gamepads.find(gp => gp);
 
     if (!wheel) {
-        requestAnimationFrame(updateWheelControls);
-        return;
-    }
+    setTimeout(updateWheelControls, 1000);
+    return;
+}
 
     // G29 steering axis
     const steering = wheel.axes[0];
@@ -8904,24 +8940,6 @@ function updateWheelControls() {
     }
 
 
-    window.addEventListener("gamepadconnected", (event) => {
-        console.log("G29 connected:", event.gamepad);
-
-        setInterval(() => {
-            const gp = navigator.getGamepads()[event.gamepad.index];
-            if (!gp) return;
-
-            console.log(
-                "Buttons:",
-                gp.buttons.map((b, i) => `${i}:${b.pressed}`)
-            );
-
-            console.log(
-                "Axes:",
-                gp.axes.map((a, i) => `${i}:${a.toFixed(2)}`)
-            );
-        }, 500);
-    });
 
 
     window.g29Buttons.square = square;
@@ -13073,4 +13091,167 @@ if (editConventionButton) {
     });
 
     document.getElementById("leave-convention-button").addEventListener("click", leaveActiveConvention);
+})();
+
+
+// Clown Game global settings
+
+(() => {
+    const SETTINGS_KEY = "clownGameSettings";
+
+    window.clownSettings = {
+    fps: 60,
+    batterySaver: false,
+    lowerJumpscare: false,
+    autoSaveCases: false,
+    speedUpCases: false
+};
+
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem(SETTINGS_KEY) || "{}"
+        );
+
+        Object.assign(window.clownSettings, saved);
+    } catch (error) {
+        console.warn("Could not load settings:", error);
+    }
+
+    const settings = window.clownSettings;
+
+    settings.fps = Math.min(
+        100,
+        Math.max(30, Number(settings.fps) || 60)
+    );
+
+    const button = document.getElementById(
+        "clown-settings-button"
+    );
+
+    const overlay = document.getElementById(
+        "clown-settings-overlay"
+    );
+
+    const closeButton = document.getElementById(
+        "clown-settings-close"
+    );
+
+    const fpsSlider = document.getElementById(
+        "clown-fps-slider"
+    );
+
+    const fpsValue = document.getElementById(
+        "clown-fps-value"
+    );
+
+    const batteryCheckbox = document.getElementById(
+        "clown-battery-saver"
+    );
+
+    const jumpscareCheckbox = document.getElementById(
+        "clown-lower-jumpscare"
+    );
+
+    const autoSaveCheckbox = document.getElementById(
+    "clown-auto-save"
+);
+
+const speedCasesCheckbox = document.getElementById(
+    "clown-speed-cases"
+);
+
+    function applySettings() {
+        document.body.classList.toggle(
+            "battery-saver",
+            settings.batterySaver
+        );
+
+        document.body.classList.toggle(
+            "lower-jumpscare",
+            settings.lowerJumpscare
+        );
+
+        fpsSlider.value = settings.fps;
+        fpsValue.textContent = settings.fps;
+        batteryCheckbox.checked = settings.batterySaver;
+        jumpscareCheckbox.checked = settings.lowerJumpscare;
+        autoSaveCheckbox.checked = settings.autoSaveCases;
+speedCasesCheckbox.checked = settings.speedUpCases;
+    }
+
+    function saveSettings() {
+        try {
+            localStorage.setItem(
+                SETTINGS_KEY,
+                JSON.stringify(settings)
+            );
+        } catch (error) {
+            console.warn("Could not save settings:", error);
+        }
+    }
+
+    function openSettings() {
+        overlay.inert = false;
+        overlay.classList.add("settings-open");
+        button.setAttribute("aria-expanded", "true");
+        closeButton.focus();
+    }
+
+    function closeSettings() {
+        button.focus();
+        overlay.inert = true;
+        overlay.classList.remove("settings-open");
+        button.setAttribute("aria-expanded", "false");
+    }
+
+    button.addEventListener("click", openSettings);
+
+    closeButton.addEventListener("click", closeSettings);
+
+    overlay.addEventListener("click", event => {
+        if (event.target === overlay) {
+            closeSettings();
+        }
+    });
+
+    document.addEventListener("keydown", event => {
+        if (
+            event.key === "Escape" &&
+            overlay.classList.contains("settings-open")
+        ) {
+            closeSettings();
+        }
+    });
+
+    fpsSlider.addEventListener("input", () => {
+        settings.fps = Number(fpsSlider.value);
+        fpsValue.textContent = settings.fps;
+    });
+
+    fpsSlider.addEventListener("change", saveSettings);
+
+    batteryCheckbox.addEventListener("change", () => {
+        settings.batterySaver = batteryCheckbox.checked;
+        applySettings();
+        saveSettings();
+    });
+
+    jumpscareCheckbox.addEventListener("change", () => {
+        settings.lowerJumpscare = jumpscareCheckbox.checked;
+        applySettings();
+        saveSettings();
+    });
+
+autoSaveCheckbox.addEventListener("change", () => {
+    settings.autoSaveCases = autoSaveCheckbox.checked;
+    saveSettings();
+});
+
+speedCasesCheckbox.addEventListener("change", () => {
+    settings.speedUpCases = speedCasesCheckbox.checked;
+    saveSettings();
+});
+
+
+    applySettings();
 })();

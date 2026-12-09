@@ -5,11 +5,9 @@
   container.id = 'christmas-snow';
   document.body.appendChild(container);
 
-  const NORMAL_INTERVAL = 650;
+  const NORMAL_INTERVAL = 1000;
   const GAME_INTERVAL = NORMAL_INTERVAL * 5;
 
-  let lastSpawn = 0;
-  let wasSurviveal = false;
 
   function isSurviveal() {
   return document.body.classList.contains('christmas-surviveal');
@@ -23,6 +21,9 @@
 }
 
   function spawnFlake() {
+    if (document.body.classList.contains("battery-saver")) {
+    return;
+}
     const flake = document.createElement('img');
 
     flake.className = 'christmas-flake';
@@ -45,34 +46,32 @@
     }, { once: true });
   }
 
-  function updateSnow(now) {
-    const surviveal = isSurviveal();
-
-    // When Surviveal begins, stop new flakes entirely.
-    if (surviveal) {
-      wasSurviveal = true;
-      requestAnimationFrame(updateSnow);
-      return;
+  function updateSnow() {
+    if (document.body.classList.contains("battery-saver")) {
+    setTimeout(updateSnow, 1000);
+    return;
+}
+    if (document.hidden || isSurviveal()) {
+        setTimeout(updateSnow, 1000);
+        return;
     }
 
-    // Reset the spawn timer after exiting Surviveal.
-    if (wasSurviveal) {
-      wasSurviveal = false;
-      lastSpawn = now;
+    const caseScreen =
+        document.getElementById("clown-case-screen");
+
+    if (caseScreen && !caseScreen.hidden) {
+        setTimeout(updateSnow, 1000);
+        return;
     }
 
-    const interval = isGameActive()
-      ? GAME_INTERVAL
-      : NORMAL_INTERVAL;
+    spawnFlake();
 
-    if (now - lastSpawn >= interval) {
-      spawnFlake();
-      lastSpawn = now;
-    }
-
-    requestAnimationFrame(updateSnow);
-  }
+    setTimeout(
+        updateSnow,
+        isGameActive() ? GAME_INTERVAL : NORMAL_INTERVAL
+    );
+}
 
   // Populate the screen gradually at startup.
-  requestAnimationFrame(updateSnow);
+  setTimeout(updateSnow, NORMAL_INTERVAL);
 })();

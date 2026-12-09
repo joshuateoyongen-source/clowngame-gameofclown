@@ -901,7 +901,6 @@ body.clown-run-active #background-fish-container { display:none; }
   opacity: 0.75;
 
   animation: christmasFall var(--fall-time) linear forwards;
-  will-change: transform;
 }
 
 @keyframes christmasFall {
@@ -934,4 +933,703 @@ body.clown-run-active #background-fish-container { display:none; }
       translate3d(0, 115vh, 0)
       rotate(360deg);
   }
+}
+
+#cr-jumpscare:not([hidden]) ~ #cr-guess-panel {
+    display: none !important;
+}
+
+
+
+
+/* =========================================
+   CLOWN CASE EASTER EGG
+   ========================================= */
+
+#home-screen {
+    padding-bottom: 65px;
+}
+
+#home-screen #clown-case-button {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    margin: 0;
+    padding: 8px 12px;
+    font-size: 12px;
+    background: rgba(0, 119, 182, 0.12);
+    color: #0077b6;
+}
+
+#home-screen #clown-case-button:hover {
+    background: rgba(0, 119, 182, 0.25);
+}
+
+#clown-case-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow: hidden;
+    color: white;
+}
+
+#cc-opening {
+    width: min(100%, 1000px);
+}
+
+#cc-window {
+    position: relative;
+    width: 100%;
+    height: 210px;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.35);
+    border: none;
+    border-radius: 12px;
+}
+
+#cc-track {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 100%;
+    width: max-content;
+    
+}
+
+.cc-item {
+    flex: 0 0 156px;
+    width: 156px;
+    height: 180px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(var(--cc-color), 0.20);
+    border-bottom: 5px solid rgb(var(--cc-color));
+    border-radius: 6px;
+    text-align: center;
+    overflow: hidden;
+}
+
+.cc-item img {
+    width: 100%;
+    height: 130px;
+    object-fit: contain;
+}
+
+.cc-item-name {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.cc-gold-symbol {
+    width: 100%;
+    height: 130px;
+    object-fit: contain;
+}
+
+#cc-indicator {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 3px;
+    transform: translateX(-50%);
+    background: #ffd700;
+    box-shadow: 0 0 12px #ffd700;
+    z-index: 5;
+    pointer-events: none;
+}
+
+#cc-reveal {
+    width: min(100%, 520px);
+    max-height: 95vh;
+    overflow-y: auto;
+    padding: 24px;
+    border-radius: 18px;
+    text-align: center;
+    background: rgba(var(--cc-color), 0.25);
+    border: 1px solid rgba(var(--cc-color), 0.7);
+    box-shadow: 0 0 45px rgba(var(--cc-color), 0.22);
+    animation: ccReveal 450ms ease-out both;
+}
+
+#cc-reveal-image {
+    display: block;
+    width: 100%;
+    height: clamp(150px, 40vh, 350px);
+    object-fit: contain;
+    margin-bottom: 18px;
+    border-radius: 10px;
+}
+
+#cc-reveal-name {
+    font-size: clamp(26px, 6vw, 36px);
+    font-weight: 800;
+    color: white;
+}
+
+#cc-reveal-condition {
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.60);
+    margin-top: 7px;
+}
+
+#cc-reveal-value {
+    font-size: 24px;
+    color: white;
+    margin-top: 12px;
+}
+
+.cc-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.cc-buttons button {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    padding: 13px 8px;
+    color: white;
+}
+
+#cc-return {
+    background: rgba(0, 0, 0, 0.40);
+}
+
+#cc-again {
+    background: rgba(255, 255, 255, 0.22);
+}
+
+#cc-return:hover {
+    background: rgba(0, 0, 0, 0.60);
+}
+
+#cc-again:hover {
+    background: rgba(255, 255, 255, 0.35);
+}
+
+@keyframes ccReveal {
+    from {
+        opacity: 0;
+        transform: scale(0.92);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+
+
+
+/* CLOWN CASE COLLECTION */
+
+#clown-case-screen [hidden],
+#clown-case-screen[hidden] {
+    display: none !important;
+}
+
+#cc-save {
+    width: 100%;
+    margin-top: 10px;
+    padding: 12px;
+    background: rgba(255, 255, 255, 0.12);
+    color: white;
+}
+
+#cc-collection-button {
+    position: absolute;
+    bottom: 15px;
+    right: 15px;
+    padding: 10px 16px;
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+}
+
+#cc-collection {
+    width: min(95%, 1100px);
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 16px;
+    box-sizing: border-box;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 14px;
+    text-align: center;
+}
+
+.cc-collection-header {
+    margin-bottom: 15px;
+}
+
+#cc-collection-count {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+#cc-collection-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: repeat(2, auto);
+    gap: 8px;
+}
+
+.cc-collection-card {
+    position: relative;
+    min-width: 0;
+    aspect-ratio: 0.95;
+    box-sizing: border-box;
+    padding: 8px 6px 24px;
+    border-radius: 8px;
+    border: 1px solid rgba(var(--cc-color), 0.6);
+    background: rgba(var(--cc-color), 0.25);
+    color: white;
+    cursor: pointer;
+    transition: transform 150ms, background 150ms;
+}
+
+.cc-collection-card:hover {
+    transform: scale(1.035);
+    background: rgba(var(--cc-color), 0.4);
+}
+
+.cc-collection-card img {
+    display: block;
+    width: 100%;
+    height: 75%;
+    object-fit: contain;
+}
+
+.cc-collection-name {
+    font-size: clamp(9px, 1.5vw, 14px);
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+    margin-top: 4px;
+}
+
+.cc-collection-price {
+    position: absolute;
+    bottom: 5px;
+    right: 7px;
+    font-size: clamp(9px, 1.2vw, 12px);
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.cc-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 18px;
+}
+
+.cc-pagination button {
+    padding: 8px 15px;
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+}
+
+.cc-pagination button:disabled {
+    opacity: 0.25;
+    cursor: default;
+}
+
+#cc-close-collection,
+#cc-close-detail {
+    margin-top: 15px;
+    background: rgba(0, 0, 0, 0.4);
+    color: white;
+}
+
+#cc-collection-detail {
+    width: min(100%, 520px);
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 24px;
+    box-sizing: border-box;
+    border-radius: 18px;
+    text-align: center;
+    background: rgba(var(--cc-color), 0.25);
+    border: 1px solid rgba(var(--cc-color), 0.7);
+    box-shadow: 0 0 45px rgba(var(--cc-color), 0.22);
+    animation: ccReveal 450ms ease-out both;
+}
+
+#cc-detail-image {
+    width: 100%;
+    height: clamp(150px, 40vh, 350px);
+    object-fit: contain;
+    margin-bottom: 18px;
+}
+
+#cc-detail-name {
+    font-size: clamp(26px, 6vw, 36px);
+    font-weight: 800;
+    color: white;
+}
+
+#cc-detail-condition {
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.6);
+    margin-top: 7px;
+}
+
+#cc-detail-value {
+    font-size: 24px;
+    margin-top: 12px;
+    color: white;
+}
+
+@media (max-width: 600px) {
+    #cc-collection {
+        padding: 8px;
+    }
+
+    #cc-collection-grid {
+        gap: 4px;
+    }
+
+    .cc-collection-card {
+        aspect-ratio: 0.65;
+        padding: 4px 2px 20px;
+    }
+
+    .cc-collection-card img {
+        height: 60%;
+    }
+}
+
+#cc-lifetime-cases {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.65);
+    margin-top: 8px;
+    margin-bottom: 6px;
+}
+
+/* Dark fading edges of the case scroller */
+
+#cc-window::before,
+#cc-window::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 15%;
+    z-index: 4;
+    pointer-events: none;
+}
+
+#cc-window::before {
+    left: 0;
+    background: linear-gradient(
+        to right,
+        #080d16 0%,
+        rgba(8, 13, 22, 0.85) 25%,
+        transparent 100%
+    );
+}
+
+#cc-window::after {
+    right: 0;
+    background: linear-gradient(
+        to left,
+        #080d16 0%,
+        rgba(8, 13, 22, 0.85) 25%,
+        transparent 100%
+    );
+}
+
+.cc-crabtrak {
+    font-family: "Consolas", monospace;
+    font-weight: 900;
+}
+
+
+body:has(#clown-case-screen:not([hidden]))
+#background-fish-container {
+    display: none;
+}
+
+body:has(#clown-case-screen:not([hidden]))
+#christmas-snow {
+    display: none;
+}
+
+
+#cc-opening:not([hidden]) #cc-track {
+    will-change: transform;
+}
+
+
+body.battery-saver #background-fish-container,
+body.battery-saver #christmas-snow {
+    display: none !important;
+}
+
+body.battery-saver #cc-reveal,
+body.battery-saver #cc-collection-detail {
+    box-shadow: none;
+}
+
+/* Clown Game settings */
+
+#clown-settings-button {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    margin: 0;
+    border-radius: 8px;
+    background: rgba(25, 25, 25, 0.8);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    font-size: 23px;
+    z-index: 100000;
+}
+
+#clown-settings-button:hover {
+    background: #444;
+}
+
+#clown-settings-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100001;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.65);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .3s ease, visibility .3s;
+}
+
+#clown-settings-overlay.settings-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+#clown-settings-panel {
+    position: relative;
+    width: min(380px, 90vw);
+    max-height: 90vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 28px;
+    border-radius: 14px;
+    background: #181818;
+    color: #eee;
+    border: 1px solid #444;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, .5);
+    text-align: left;
+}
+
+#clown-settings-panel h2 {
+    margin: 0 0 28px;
+    text-align: center;
+    color: white;
+}
+
+#clown-settings-close {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    background: transparent;
+    color: #aaa;
+    padding: 4px 10px;
+    font-size: 24px;
+}
+
+.clown-setting {
+    margin-bottom: 25px;
+}
+
+#clown-fps-slider {
+    width: 100%;
+    margin: 15px 0 5px;
+    accent-color: #aaa;
+    cursor: pointer;
+}
+
+.clown-fps-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #999;
+}
+
+.clown-setting-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 22px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.clown-setting-checkbox input {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    accent-color: #888;
+    cursor: pointer;
+}
+
+#clown-restore-purchases {
+    width: 100%;
+    background: #333;
+    color: #ccc;
+    font-size: 14px;
+}
+
+#clown-restore-purchases:hover {
+    background: #444;
+}
+
+#clown-restore-purchases:active {
+    transform: scale(.97);
+}
+
+/* Hide settings throughout Clown Surviveal */
+
+body.clown-run-active #clown-settings-button,
+body.clown-run-active #clown-settings-overlay,
+body.christmas-surviveal #clown-settings-button,
+body.christmas-surviveal #clown-settings-overlay {
+    display: none !important;
+}
+
+body.battery-saver #background-fish-container,
+body.battery-saver #christmas-snow {
+    display: none !important;
+}
+
+body.battery-saver #cc-reveal,
+body.battery-saver #cc-collection-detail {
+    box-shadow: none;
+}
+
+body.battery-saver #clown-settings-panel {
+    box-shadow: none;
+}   
+
+/* Reduced Clown Surviveal jumpscare */
+
+body.lower-jumpscare
+#cr-jumpscare:not(.cr-blackout) {
+    animation: none;
+    background: #280000;
+    filter: none;
+}
+
+body.lower-jumpscare
+#cr-jumpscare:not(.cr-blackout) img {
+    animation: crReducedTrigger 850ms ease-out forwards;
+    will-change: transform;
+}
+
+@keyframes crReducedTrigger {
+    0% {
+        opacity: 1;
+        transform: scale(1.02);
+        filter: brightness(1);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1.12);
+        filter: brightness(.85);
+    }
+}
+
+
+.cc-detail-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+#cc-sell {
+    background: #7f1d1d;
+    color: white;
+}
+
+#cc-sell:hover {
+    background: #991b1b;
+}
+
+#cc-sell-confirmation[hidden] {
+    display: none !important;
+}
+
+#cc-sell-confirmation {
+    position: fixed;
+    inset: 0;
+    z-index: 100002;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, .8);
+    animation: ccSellFadeIn .2s ease;
+}
+
+#cc-sell-dialog {
+    width: min(400px, 85vw);
+    box-sizing: border-box;
+    padding: 28px;
+    background: #181818;
+    border: 1px solid #555;
+    border-radius: 12px;
+    color: white;
+    text-align: center;
+}
+
+#cc-sell-message {
+    font-size: 18px;
+    line-height: 1.5;
+    margin: 0 0 10px;
+}
+
+.cc-sell-warning {
+    color: #ff7777;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+.cc-sell-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+#cc-sell-cancel {
+    background: #444;
+    color: white;
+}
+
+#cc-sell-confirm {
+    background: #991b1b;
+    color: white;
+}
+
+#cc-sell-confirm:hover {
+    background: #b91c1c;
+}
+
+@keyframes ccSellFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }

@@ -21,6 +21,9 @@
         <button id="cluny-court-button">Cluny Court</button>
         <button id="clown-convention-button">Clown Convention</button>
         <button id="clown-run-button" type="button" title="A darker dive awaits">Clown Surviveal</button>
+        <button id="clown-case-button" type="button">
+    Open a Clown Case
+</button>
     </section>
 
 
@@ -372,8 +375,175 @@
     </section>
 
 
+<section id="clown-case-screen" hidden>
+
+    <div id="cc-opening">
+        <div id="cc-window">
+            <div id="cc-track"></div>
+            <div id="cc-indicator"></div>
+        </div>
+    </div>
+
+    <div id="cc-reveal" hidden>
+        <img id="cc-reveal-image" alt="Clownfish">
+
+        <div id="cc-reveal-name"></div>
+        <div id="cc-reveal-condition"></div>
+        <div id="cc-reveal-value"></div>
+
+        <div class="cc-buttons">
+            <button id="cc-return" type="button">
+                Return to Menu
+            </button>
+
+            <button id="cc-again" type="button">
+                Open Another Case
+            </button>
+        </div>
+        <button id="cc-save" type="button">
+    Save to Collection
+</button>
+    </div>
+
+    <button id="cc-collection-button" type="button" hidden>
+    Collection
+</button>
+
+<div id="cc-collection" hidden>
+
+    <div class="cc-collection-header">
+        <h2>Clown Collection - Collection of Clown</h2>
+
+<div id="cc-lifetime-cases"></div>
+
+<span id="cc-collection-count"></span>
+    </div>
+
+    <div id="cc-collection-grid"></div>
+
+    <div class="cc-pagination">
+        <button id="cc-prev">❮</button>
+        <span id="cc-page-number"></span>
+        <button id="cc-next">❯</button>
+    </div>
+
+    <button id="cc-close-collection">
+        Back
+    </button>
+
+</div>
+
+<div id="cc-collection-detail" hidden>
+
+    <img id="cc-detail-image" alt="Clownfish">
+
+    <div id="cc-detail-name"></div>
+    <div id="cc-detail-condition"></div>
+    <div id="cc-detail-value"></div>
+
+    <div class="cc-detail-buttons">
+    <button id="cc-close-detail">Back to Collection</button>
+    <button id="cc-sell">Sell</button>
+</div>
+
+</div>
+
+
+<div id="cc-sell-confirmation" hidden>
+    <div id="cc-sell-dialog"
+         role="alertdialog"
+         aria-modal="true"
+         aria-labelledby="cc-sell-message">
+
+        <p id="cc-sell-message"></p>
+
+        <div class="cc-sell-warning">
+            (This will permanently remove it!)
+        </div>
+
+        <div class="cc-sell-buttons">
+            <button id="cc-sell-cancel">
+                Cancel
+            </button>
+
+            <button id="cc-sell-confirm">
+                Yes, sell it.
+            </button>
+        </div>
+
+    </div>
+</div>
+
+</section>
+
+<button id="clown-settings-button"
+        aria-label="Settings"
+        aria-expanded="false"
+        type="button">
+    ⚙
+</button>
+
+<div id="clown-settings-overlay" inert>
+    <div id="clown-settings-panel"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="clown-settings-title">
+
+        <button id="clown-settings-close"
+                aria-label="Close settings"
+                type="button">×</button>
+
+        <h2 id="clown-settings-title">Settings</h2>
+
+        <div class="clown-setting">
+            <label for="clown-fps-slider">
+                FPS:
+                <strong id="clown-fps-value">60</strong>
+            </label>
+
+            <input type="range"
+                   id="clown-fps-slider"
+                   min="30"
+                   max="100"
+                   step="1"
+                   value="60">
+
+            <div class="clown-fps-labels">
+                <span>30 FPS</span>
+                <span>100 FPS</span>
+            </div>
+        </div>
+
+        <label class="clown-setting-checkbox">
+            <input type="checkbox" id="clown-battery-saver">
+            Battery-Saver Mode
+        </label>
+
+        <label class="clown-setting-checkbox">
+            <input type="checkbox" id="clown-lower-jumpscare">
+            Lower Jumpscare (Clown Surviveal)
+        </label>
+
+<label class="clown-setting-checkbox">
+    <input type="checkbox" id="clown-auto-save">
+    Auto-Save Items from a Clown Case
+</label>
+
+<label class="clown-setting-checkbox">
+    <input type="checkbox" id="clown-speed-cases">
+    Speed up Cases
+</label>
+
+        <button id="clown-restore-purchases" type="button">
+            Restore Purchases
+        </button>
+
+    </div>
+</div>
+
     <!-- Your game -->
     <script src="script.js"></script>
+    <script src="clown-case.js"></script>
     <script src="clown-run.js"></script>
     <script src="clown-beginner.js"></script>
     
@@ -382,7 +552,14 @@
 
 
     <script>
-    if ("serviceWorker" in navigator) {
+    if (
+    'serviceWorker' in navigator &&
+    (
+        location.protocol === 'https:' ||
+        location.hostname === 'localhost' ||
+        location.hostname === '127.0.0.1'
+    )
+) {
         window.addEventListener("load", () => {
             navigator.serviceWorker.register("./service-worker.js")
                 .then(registration => {

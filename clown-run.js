@@ -85,6 +85,52 @@ sfx.step2.load();
   // Play gameplay music directly without routing it through Web Audio.
 let finalMusicContext = null;
 let finalMusicGain = null;
+
+const forebodingMusic = new Audio('horrormusic/foreboding.mp3');
+forebodingMusic.preload = 'auto';
+forebodingMusic.loop = true;
+forebodingMusic.volume = 1;
+
+let forebodingFadeId = null;
+
+function playForebodingMusic() {
+    clearInterval(forebodingFadeId);
+    forebodingMusic.pause();
+    forebodingMusic.currentTime = 0;
+    forebodingMusic.volume = 1;
+    forebodingMusic.play().catch(console.warn);
+}
+
+function fadeOutForebodingMusic(duration = 1500) {
+    clearInterval(forebodingFadeId);
+
+    const startVolume = forebodingMusic.volume;
+    const startTime = performance.now();
+
+    forebodingFadeId = setInterval(() => {
+        const progress = Math.min(
+            (performance.now() - startTime) / duration, 1
+        );
+
+        forebodingMusic.volume = startVolume * (1 - progress);
+
+        if (progress >= 1) {
+            clearInterval(forebodingFadeId);
+            forebodingFadeId = null;
+            forebodingMusic.pause();
+            forebodingMusic.currentTime = 0;
+        }
+    }, 30);
+}
+
+function stopForebodingMusic() {
+    clearInterval(forebodingFadeId);
+    forebodingFadeId = null;
+    forebodingMusic.pause();
+    forebodingMusic.currentTime = 0;
+    forebodingMusic.volume = 1;
+}
+
   // Prepare the accepted-guess sound
 sfx.horrorguessed.preload = 'auto';
 sfx.horrorguessed.volume = 0.3;
@@ -837,7 +883,11 @@ anemoneMessage.style.animation = '';
     if(state.active && difference){
       state.distanceBonus+=difference;
       state.distance=Math.max(0,state.distance+difference);
-      ui.distance.textContent=`${Math.ceil(state.distance)} m away`;
+      const distanceText = `${Math.ceil(state.distance)} m away`;
+
+if (ui.distance.textContent !== distanceText) {
+    ui.distance.textContent = distanceText;
+}
     }
   }
   function itemDescription(item) {
@@ -1547,6 +1597,26 @@ function configureMusic() {
 }
   function tick(now) {
     if (!state.active) return;
+    const frameInterval =
+    1000 / (window.clownSettings?.fps || 60);
+
+if (
+    state.lastTick &&
+    now < (state.nextFrameTime || 0) - 0.5
+) {
+    state.raf = requestAnimationFrame(tick);
+    return;
+}
+
+if (
+    !state.lastTick ||
+    !state.nextFrameTime ||
+    now - state.nextFrameTime > frameInterval
+) {
+    state.nextFrameTime = now;
+}
+
+state.nextFrameTime += frameInterval;
     if(anemoneActive()){
       // Freeze movement, footsteps, jumpscares, danger and acceleration for 7 seconds.
       state.lastTick=now;
@@ -1588,9 +1658,23 @@ function configureMusic() {
     const danger = Math.max(0, Math.min(1, (11 - state.distance) / 10));
     ui.screen.style.setProperty('--cr-danger', danger.toFixed(3));
     // Subtle proximity shake; do not disturb merchant/results or text controls.
-    ui.world.style.setProperty('--cr-shake-x', `${danger*(Math.random()-.5)*3}px`);
-    ui.world.style.setProperty('--cr-shake-y', `${danger*(Math.random()-.5)*3}px`);
-    ui.world.style.translate=`var(--cr-shake-x) var(--cr-shake-y)`;
+    if (danger > 0) {
+    ui.world.style.setProperty(
+        '--cr-shake-x',
+        `${danger * (Math.random() - .5) * 3}px`
+    );
+
+    ui.world.style.setProperty(
+        '--cr-shake-y',
+        `${danger * (Math.random() - .5) * 3}px`
+    );
+
+    ui.world.style.translate =
+        'var(--cr-shake-x) var(--cr-shake-y)';
+
+} else if (ui.world.style.translate !== 'none') {
+    ui.world.style.translate = 'none';
+}
     // Step.mp3 first plays after moving 1m from today's starting distance,
     // then after each additional 3m (works with equipment bonuses above 30m).
     // Play at most one footstep in a frame, even if the fish moves several metres.
@@ -1634,7 +1718,11 @@ const desiredVolume = Math.min(
 
 const fadeIn = Math.min(1, state.elapsed / 1.5);
 
-ui.music.volume = desiredVolume * fadeIn;
+const targetVolume = desiredVolume * fadeIn;
+
+if (Math.abs(ui.music.volume - targetVolume) >= 0.005) {
+    ui.music.volume = targetVolume;
+}
     if (state.distance<=0) {
       if(hasItem('hushmoney')&&!state.hushUsedToday&&state.coins>=10+5*state.hushUses){
         changeCoins(-(10+5*state.hushUses));state.hushUses++;state.hushUsedToday=true;
@@ -1680,10 +1768,20 @@ ui.music.volume = desiredVolume * fadeIn;
     img.onerror=()=>{if(++i<exts.length)img.src=base+'.'+exts[i];else{img.onerror=null;img.style.visibility='hidden';}};
     img.src=base+'.'+exts[0];return img;
   }
+
+const triggerfishStep1 = new Audio('horrormusic/step1.mp3');
+const triggerfishStep2 = new Audio('horrormusic/step2.mp3');
+
+function playTriggerfishStep(sound) {
+    sound.currentTime = 0;
+    sound.play().catch(console.warn);
+}
+
   async function finalDayTheft(){
     const generation=++finaleGeneration;
     await fadeToBlack();if(!finaleAlive(generation))return;
     stopEndOfDayMusic();ui.music.pause();setOverlay(null);
+    playForebodingMusic();
     setGameHudVisible(false);inventoryModal.hidden=true;
     finaleScene.replaceChildren();finaleScene.hidden=false;
     const pile=document.createElement('div');pile.className='cr-finale-pile';finaleScene.append(pile);
@@ -1718,9 +1816,17 @@ ui.music.volume = desiredVolume * fadeIn;
       await finalePause(530);
       stolen.forEach(img=>img.remove());
     }
-    await swoop(true,loot.slice(0,firstCount));if(!finaleAlive(generation))return;
-    await finalePause(400);
-    await swoop(false,loot.slice(firstCount));if(!finaleAlive(generation))return;
+    
+playTriggerfishStep(triggerfishStep1);
+await swoop(true,loot.slice(0,firstCount));
+if(!finaleAlive(generation))return;
+
+await finalePause(400);
+
+playTriggerfishStep(triggerfishStep2);
+await swoop(false,loot.slice(firstCount));
+if(!finaleAlive(generation))return;
+
     // Inventory is actually stolen, not just visually hidden.
     state.inventory=[];refreshItemEffects();
     const stolenText=finaleText('The Triggerfish stole your Loot');
@@ -1735,8 +1841,9 @@ ui.music.volume = desiredVolume * fadeIn;
     await finalePause(1500);if(!finaleAlive(generation))return;
     finaleScene.hidden=true;finaleScene.replaceChildren();
     // Only now is the final day incremented and its start-of-day logic executed.
-    state.day=49;
-    await startDay();
+state.day=49;
+fadeOutForebodingMusic(1500);
+await startDay();
   }
   async function finalDayEscape(){
     const generation=++finaleGeneration;
@@ -2082,6 +2189,7 @@ record.clues.forEach(clue => {
     ui.jumpscare.classList.remove('cr-blackout');
   }
   function endRun(reason) {
+    stopForebodingMusic();
     stopAnemoneRefuge(false);returnButton.hidden=true;
     hideFamilyHint();
     triggerShadow.classList.remove('cr-shadow-visible');
@@ -2118,8 +2226,14 @@ if (diedFromHealth) {
         clues: [...state.clues]
     });
 
-    setOverlay(null);
-    ui.jumpscare.hidden = false;
+    
+setOverlay(null);
+
+// Hide the species guessing panel during the jumpscare
+ui.guessPanel.hidden = true;
+
+ui.jumpscare.hidden = false;
+
 
     // Stop competing sounds BEFORE starting the jumpscare.
     ui.music.pause();
@@ -2130,8 +2244,16 @@ if (diedFromHealth) {
     // Play the catch jumpscare.
     console.log('TRIGGERFISH CAUGHT PLAYER — starting jumpscare');
 
-const catchSound = new Audio('horrormusic/triggerjumpscare.mp3');
-catchSound.volume = 1;
+const catchSound = new Audio(
+    'horrormusic/triggerjumpscare.mp3'
+);
+
+const jumpscareMultiplier =
+    window.clownSettings?.lowerJumpscare ? 0.7 : 1;
+
+catchSound.volume = jumpscareMultiplier;
+
+jumpGain.gain.value = 1.4 * jumpscareMultiplier;
 
 catchSound.play()
     .then(() => {
@@ -2284,6 +2406,7 @@ playSurvivealIntro(generation).then(completed => {
 });
   }
   function exitRun() {
+    stopForebodingMusic();
     ++finaleGeneration;finaleScene.hidden=true;finaleScene.replaceChildren();finaleScene.style.opacity='1';
     stopAnemoneRefuge(false);returnButton.hidden=true;
     hideFamilyHint();
