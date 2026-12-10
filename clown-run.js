@@ -1306,7 +1306,7 @@ fadeIntroMusic(1.5, 1800);
 
     const messages = [
         ['Search the Reef for Clowns', false],
-        ['Survive for as many days as possible', false],
+        ['Survive for Seven Weeks', false],
         ["Don't let it catch you", true]
     ];
 
@@ -1861,6 +1861,7 @@ await startDay();
     ],{duration:2800,fill:'forwards',easing:'ease-in-out'});
     await finalePause(2850);if(!finaleAlive(generation))return;
     const victory=finaleText('You Escaped');
+    window.clownShop?.earn(200);
     const health=finaleText(`with ${Math.ceil(state.hp)}HP left`);
     health.style.top='57%';health.style.fontSize='clamp(22px,3.5vw,42px)';
     await finalePause(100);victory.style.opacity='1';health.style.opacity='1';

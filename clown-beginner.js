@@ -125,6 +125,9 @@
     const lesson = lessons[current-1];
     const required = lesson.test ? lesson.test[1] : 0;
     const passed = !lesson.test || score >= required;
+    if (passed) {
+    window.clownShop?.completeLesson(current);
+}
     $('cb-quiz').hidden = true; $('cb-results').hidden = false;
     $('cb-result-title').textContent = passed ? 'Lesson complete!' : 'Try again';
     $('cb-result-text').textContent = `You identified ${score} of ${questions.length} photographs correctly.` +

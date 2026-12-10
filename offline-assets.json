@@ -1,4 +1,11 @@
 [
+  "./clown-case.js",
+  "./case/casestep.mp3",
+  "./case/normalitem.mp3",
+  "./case/coolitem.mp3",
+  "./case/golditem.mp3",
+  "./case/gold.png",
+  "./horrormusic/coinspend.mp3",
   "images/akallopisos1.jpeg",
   "images/akallopisos10.jpg",
   "images/akallopisos11.jpg",

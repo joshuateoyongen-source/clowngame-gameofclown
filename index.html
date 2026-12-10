@@ -13,6 +13,20 @@
     <audio id="background-music-2"></audio>
     <div id="background-fish-container"></div>
 
+<div id="clown-money-hud">
+    <div id="clown-money-balance">
+        <img id="clown-money-icon"
+             src="case/money.avif"
+             alt="Money">
+
+        <span id="clown-money-value">€0.00</span>
+    </div>
+
+    <button id="clown-shop-button" type="button">
+        Shop Here!
+    </button>
+</div>
+
     <section id="home-screen" class="game-container">
         <h1>Clown Game</h1>
         <p>Game of Clown</p>
@@ -541,9 +555,29 @@
     </div>
 </div>
 
+<section id="clown-shop-screen" hidden>
+
+    <h1>Clown Shop - Shop of Clown</h1>
+
+    <h2>Nametags</h2>
+
+    <div id="clown-shop-cosmetics"></div>
+
+    <h2>Clowns for Sale</h2>
+
+    <div id="clown-shop-clowns"></div>
+
+    <button id="clown-shop-back" type="button">
+        Return to Menu
+    </button>
+
+</section>
+
+
     <!-- Your game -->
     <script src="script.js"></script>
     <script src="clown-case.js"></script>
+    <script src="clown-shop.js"></script>
     <script src="clown-run.js"></script>
     <script src="clown-beginner.js"></script>
     
@@ -552,25 +586,45 @@
 
 
     <script>
-    if (
-    'serviceWorker' in navigator &&
+if (
+    "serviceWorker" in navigator &&
     (
-        location.protocol === 'https:' ||
-        location.hostname === 'localhost' ||
-        location.hostname === '127.0.0.1'
+        location.protocol === "https:" ||
+        location.hostname === "localhost" ||
+        location.hostname === "127.0.0.1"
     )
 ) {
-        window.addEventListener("load", () => {
-            navigator.serviceWorker.register("./service-worker.js")
-                .then(registration => {
-                    console.log("Offline support registered:", registration.scope);
-                })
-                .catch(error => {
-                    console.error("Offline support registration failed:", error);
-                });
-        });
-    }
-    </script>
+    let gameReloading = false;
+    let hadController = !!navigator.serviceWorker.controller;
+
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (!hadController) {
+            hadController = true;
+            return;
+        }
+
+        if (gameReloading) return;
+
+        gameReloading = true;
+        window.location.reload();
+    });
+
+    window.addEventListener("load", async () => {
+        try {
+            const registration =
+                await navigator.serviceWorker.register(
+                    "./service-worker.js",
+                    { updateViaCache: "none" }
+                );
+
+            console.log("Offline support registered.");
+
+        } catch (error) {
+            console.error("Offline support registration failed:", error);
+        }
+    });
+}
+</script>
 
     <script src="christmas.js"></script>
 

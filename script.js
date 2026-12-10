@@ -11201,6 +11201,10 @@ renderClunyBots(); populateDuelSpecies(); updateDuelHealth();
             name.textContent = member.name || "Unnamed player";
             const assignedColour = conventionNameColours[member.nameColour];
             name.style.color = assignedColour || "#263238";
+            window.clownShop?.applyNametag(
+    name,
+    member.nametagEffect
+);
             item.appendChild(name);
 
             if (member.role === "host") {
@@ -11353,6 +11357,10 @@ renderClunyBots(); populateDuelSpecies(); updateDuelHealth();
                 blue: "#1565c0", violet: "#8a2be2", purple: "#800080", pink: "#d81b60"
             };
             name.style.color = colourMap[member.nameColour] || "#263238";
+            window.clownShop?.applyNametag(
+    name,
+    member.nametagEffect
+);
             const score = document.createElement("strong");
             score.textContent = `${Number(member.score) || 0} pts`;
             item.append(name, score);
@@ -11391,6 +11399,10 @@ renderClunyBots(); populateDuelSpecies(); updateDuelHealth();
                 name.textContent = member.name || "Player";
                 const colourMap = { red: "#e53935", maroon: "#800000", orange: "#e87500", green: "#2e8b57", darkGreen: "#006400", darkYellow: "#a87900", blue: "#1565c0", violet: "#8a2be2", purple: "#800080", pink: "#d81b60" };
                 name.style.color = colourMap[member.nameColour] || "#263238";
+                window.clownShop?.applyNametag(
+    name,
+    member.nametagEffect
+);
                 row.append(name, document.createTextNode(`: ${details.correct ? "Correct" : "No points"} — ${Number(details.points) || 0} points`));
                 scoreList.appendChild(row);
             });
@@ -12783,6 +12795,7 @@ if (editConventionButton) {
             await database.ref(`parties/${activePartyCode}/members/${uid}`).set({
                 name: playerName,
                 nameColour: assignRandomNameColour(),
+                nametagEffect: request.nametagEffect || "",
                 role: "player",
                 joinedAt: Date.now(),
                 score: 0
@@ -12856,6 +12869,7 @@ if (editConventionButton) {
             const member = {
                 name,
                 nameColour: assignRandomNameColour(),
+                nametagEffect: window.clownShop?.getEquipped() || "",
                 role: "player",
                 joinedAt: Date.now(),
                 score: 0
@@ -12961,6 +12975,7 @@ if (editConventionButton) {
                     [user.uid]: {
                         name,
                         nameColour: assignRandomNameColour(),
+                        nametagEffect: window.clownShop?.getEquipped() || "",
                         role: "host",
                         joinedAt: timestamp,
                         score: 0

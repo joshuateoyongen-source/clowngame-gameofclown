@@ -398,10 +398,25 @@ if (window.clownSettings?.autoSaveCases) {
         spinning = false;
     }
 
+    function cashOutReward() {
+    if (!currentReward || rewardSaved) return true;
+
+    if (!window.clownShop.earn(currentReward.value)) {
+        alert("Could not save your euros.");
+        return false;
+    }
+
+    currentReward = null;
+    rewardSaved = true;
+
+    return true;
+}
+
     function openCase() {
         if (spinning) return;
+if (!cashOutReward()) return;
 
-        spinning = true;
+spinning = true;
 
         $("cc-collection-button").hidden = true;
 $("cc-collection").hidden = true;
@@ -751,6 +766,8 @@ function sellSelectedClown() {
         return;
     }
 
+
+    const saleValue = selectedCollectionClown.value;
     const updatedCollection = collection.filter(
         (_, i) => i !== index
     );
@@ -768,6 +785,8 @@ function sellSelectedClown() {
 
     collection = updatedCollection;
 selectedCollectionClown = null;
+
+window.clownShop.earn(saleValue);
 
 closeSellConfirmation();
 closeCollectionDetail();
@@ -790,8 +809,9 @@ closeSellConfirmation();
 
     function returnToMenu() {
         if (spinning) return;
+if (!cashOutReward()) return;
 
-        stopTicks();
+stopTicks();
 
         for (const audio of Object.values(sounds)) {
             audio.pause();
@@ -870,5 +890,90 @@ $("cc-sell-confirm").addEventListener(
     "click",
     sellSelectedClown
 );
+
+
+
+window.clownCaseShop = {
+
+    generateStock() {
+        const stock = [];
+
+        while (stock.length < 8) {
+            const clown = rollClown();
+
+            // Exclude blue rarity.
+            if (clown.tier === tiers[0]) continue;
+            if (!clown.image) continue;
+
+            const condition = pick(conditions);
+
+            const maxMultiplier =
+                clown.tier.gold &&
+                condition.name === "Breeding Female"
+                    ? 21
+                    : condition.max;
+
+            const multiplier =
+                condition.min +
+                Math.random() *
+                (maxMultiplier - condition.min);
+
+            const isCrabTrak = Math.random() < 0.11;
+
+            const crabTrakMultiplier = isCrabTrak
+                ? 1.05 + Math.random() * 0.55
+                : 1;
+
+            const value = Number((
+                clown.baseValue *
+                multiplier *
+                crabTrakMultiplier
+            ).toFixed(2));
+
+            if (value < 15) continue;
+
+            stock.push({
+                name: isCrabTrak
+                    ? "CrabTrak " + clown.name
+                    : clown.name,
+
+                image: clown.image,
+                condition: condition.name,
+                value,
+                color: clown.tier.color,
+                isCrabTrak,
+                sold: false
+            });
+        }
+
+        return stock;
+    },
+
+    addToCollection(clown) {
+        const newClown = { ...clown };
+
+        delete newClown.sold;
+
+        const updatedCollection = [
+            ...collection,
+            newClown
+        ];
+
+        try {
+            localStorage.setItem(
+                COLLECTION_KEY,
+                JSON.stringify(updatedCollection)
+            );
+        } catch (error) {
+            alert("Could not save your purchased clown.");
+            return false;
+        }
+
+        collection = updatedCollection;
+
+        return true;
+    }
+
+};  
 
 })();

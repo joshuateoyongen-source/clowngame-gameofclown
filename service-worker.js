@@ -2,17 +2,21 @@
 // Generated from the project's CSV file list.
 // The first online visit downloads the listed game assets for offline use.
 
-const CACHE_NAME = "clown-game-offline-v9";
+const CACHE_NAME = "clown-game-offline-v11";
+const ASSET_CACHE = "clown-game-assets-v1";
 const ASSET_MANIFEST_VERSION = "24dfe88658e9";
 const APP_SHELL = [
-  "./",
-  "./index.html",
-  "./script.js",
-  "./clown-run.js",
-  "./clown-beginner.js",
-  "./christmas.js",
-  "./style.css",
-  "./offline-assets.json"
+    "./",
+    "./index.html",
+    "./script.js",
+    "./clown-case.js",
+    "./clown-shop.js",
+    "./clown-run.js",
+    "./clown-beginner.js",
+    "./christmas.js",
+    "./style.css",
+    "./manifest.json",
+    "./offline-assets.json"
 ];
 
 const ASSETS_TO_CACHE = [
@@ -41,6 +45,13 @@ const ASSETS_TO_CACHE = [
   "bot-images/Ruffledrinking.png",
   "bot-images/tf2.png",
   "case/gold.png",
+  "case/money.avif",
+  "case/casestep.mp3",
+"case/normalitem.mp3",
+"case/coolitem.mp3",
+"case/golditem.mp3",
+"horrormusic/coinspend.mp3",
+"horrormusic/nicemusic.mp3",
   "bot-images/trigger.JPG",
   "bot-images/clownshoal.JPG",
   "bot-images/thegoat.png",
@@ -1378,102 +1389,216 @@ const ASSETS_TO_CACHE = [
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
+    event.waitUntil((async () => {
+        const cache = await caches.open(CACHE_NAME);
+        const assetCache = await caches.open(ASSET_CACHE);
 
-    // Essential app shell must be available for an offline launch.
-    for (const path of APP_SHELL) {
-      try {
-        const url=new URL(path,self.registration.scope);
-        const response=await fetch(url,{cache:'reload'});
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        await cache.put(url,response.clone());
-      } catch(error) {
-        console.warn('[Clown Game] Optional shell resource unavailable:',path,error);
-        if (['./index.html','./script.js','./clown-run.js','./clown-beginner.js','./christmas.js','./style.css'].includes(path)) throw error;
-      }
-    }
-    // Optional media may be missing on a deployment; never abort installation for them.
-    let dynamicImageAssets=[];
-    try {
-      const response=await cache.match(new URL('./offline-assets.json',self.registration.scope));
-      if(response){const assets=await response.json();if(Array.isArray(assets))dynamicImageAssets=assets;}
-    }catch(error){console.warn('[Clown Game] Optional image manifest unavailable:',error);}
-    const allAssetsToCache=[...new Set([
-      ...ASSETS_TO_CACHE.filter(path=>!path.startsWith('images/')&&!path.startsWith('breakfx/')),
-      ...dynamicImageAssets,
-      'horrormusic/merchant.png'
-    ])];
-    const batchSize=20;
-    const failedAssets=[];
-    // Cache assets in small batches.
-    for (let i = 0; i < allAssetsToCache.length; i += batchSize) {
-      const batch = allAssetsToCache.slice(i, i + batchSize);
-      await Promise.all(batch.map(async (path) => {
-        try {
-          const url = new URL(path, self.registration.scope);
-          const response = await fetch(url, { cache: "reload" });
-          if (!response.ok) throw new Error(`HTTP ${response.status}`);
-          await cache.put(url, response.clone());
-        } catch (error) {
-          failedAssets.push(path);
-          console.warn("[Clown Game] Asset was not cached:", path, error);
+        // Download the latest essential game files.
+        for (const path of APP_SHELL) {
+            const url = new URL(path, self.registration.scope);
+
+            try {
+                const response = await fetch(url, {
+                    cache: "reload"
+                });
+
+                if (response.status !== 200) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                await cache.put(url, response);
+
+            } catch (error) {
+                console.warn("Shell resource unavailable:", path, error);
+
+                if (
+                    path !== "./offline-assets.json" &&
+                    path !== "./manifest.json" &&
+                    path !== "./"
+                ) {
+                    throw error;
+                }
+            }
         }
-      }));
-    }
 
-    if (failedAssets.length) {
-      console.error(
-        `[Clown Game] Offline setup finished with ${failedAssets.length} uncached asset(s). ` +
-        "Check the browser console for their paths."
-      );
-    } else {
-      console.log(`[Clown Game] Offline cache ready: ${allAssetsToCache.length} assets cached.`);
-    }
+        let dynamicImageAssets = [];
 
-    await self.skipWaiting();
-  })());
+        try {
+            const response = await cache.match(
+                new URL("./offline-assets.json", self.registration.scope)
+            );
+
+            if (response) {
+                const assets = await response.json();
+
+                if (Array.isArray(assets)) {
+                    dynamicImageAssets = assets;
+                }
+            }
+        } catch (error) {
+            console.warn("Image manifest unavailable:", error);
+        }
+
+        const shellURLs = new Set(
+            APP_SHELL.map(path =>
+                new URL(path, self.registration.scope).href
+            )
+        );
+
+        const allAssetsToCache = [...new Set([
+            ...ASSETS_TO_CACHE.filter(path =>
+                !path.startsWith("images/") &&
+                !path.startsWith("breakfx/")
+            ),
+            ...dynamicImageAssets,
+            "horrormusic/merchant.png"
+        ])];
+
+        const batchSize = 10;
+
+        for (let i = 0; i < allAssetsToCache.length; i += batchSize) {
+            const batch = allAssetsToCache.slice(i, i + batchSize);
+
+            await Promise.all(batch.map(async path => {
+                const url = new URL(path, self.registration.scope);
+
+                if (shellURLs.has(url.href)) return;
+
+                try {
+                    // Reuse previously downloaded assets.
+                    if (await assetCache.match(url)) return;
+
+                    const response = await fetch(url);
+
+                    if (response.status === 200) {
+                        await assetCache.put(url, response);
+                    }
+
+                } catch (error) {
+                    console.warn("Asset not cached:", path, error);
+                }
+            }));
+        }
+
+        await self.skipWaiting();
+    })());
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil((async () => {
-    const cacheNames = await caches.keys();
-    await Promise.all(cacheNames
-      .filter((name) => name.startsWith("clown-game-offline-") && name !== CACHE_NAME)
-      .map((name) => caches.delete(name)));
-    await self.clients.claim();
-  })());
+    event.waitUntil((async () => {
+        const cacheNames = await caches.keys();
+
+        await Promise.all(
+            cacheNames.filter(name =>
+                (
+                    name.startsWith("clown-game-offline-") &&
+                    name !== CACHE_NAME
+                ) ||
+                (
+                    name.startsWith("clown-game-assets-") &&
+                    name !== ASSET_CACHE
+                )
+            ).map(name => caches.delete(name))
+        );
+
+        await self.clients.claim();
+    })());
 });
 
 self.addEventListener("fetch", (event) => {
-  const request = event.request;
-  if (request.method !== "GET") return;
+    const request = event.request;
 
-  const requestUrl = new URL(request.url);
-  const scopeUrl = new URL(self.registration.scope);
+    if (request.method !== "GET") return;
 
-  // Only handle requests belonging to this GitHub Pages app.
-  if (requestUrl.origin !== scopeUrl.origin ||
-      !requestUrl.pathname.startsWith(scopeUrl.pathname)) return;
+    const requestUrl = new URL(request.url);
+    const scopeUrl = new URL(self.registration.scope);
 
-  event.respondWith((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    const cached = await cache.match(request);
-    if (cached) return cached;
+    if (
+        requestUrl.origin !== scopeUrl.origin ||
+        !requestUrl.pathname.startsWith(scopeUrl.pathname)
+    ) return;
 
-    try {
-      const response = await fetch(request);
-      if (response.ok) {
-        await cache.put(request, response.clone());
-      }
-      return response;
-    } catch (error) {
-      // If the browser navigates while offline, show the cached app homepage.
-      if (request.mode === "navigate") {
-        const home = await cache.match(new URL("./index.html", self.registration.scope));
-        if (home) return home;
-      }
-      throw error;
-    }
-  })());
+    event.respondWith((async () => {
+        const gameCache = await caches.open(CACHE_NAME);
+        const assetCache = await caches.open(ASSET_CACHE);
+
+        const isShell =
+            request.mode === "navigate" ||
+            APP_SHELL.some(path =>
+                new URL(path, self.registration.scope).href === request.url
+            );
+
+        const cache = isShell ? gameCache : assetCache;
+
+        let cached = await cache.match(request);
+
+        if (!cached && request.mode === "navigate") {
+            cached = await gameCache.match(
+                new URL("./index.html", self.registration.scope)
+            );
+        }
+
+        // Support partial audio requests from cached files.
+        const range = request.headers.get("range");
+
+        if (cached && range && cached.status === 200) {
+            const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+
+            if (!match || (!match[1] && !match[2])) {
+                return fetch(request);
+            }
+
+            const blob = await cached.blob();
+            const size = blob.size;
+
+            let start;
+            let end;
+
+            if (!match[1]) {
+                start = Math.max(0, size - Number(match[2]));
+                end = size - 1;
+            } else {
+                start = Number(match[1]);
+                end = match[2]
+                    ? Math.min(Number(match[2]), size - 1)
+                    : size - 1;
+            }
+
+            if (start >= size || start > end) {
+                return new Response(null, {
+                    status: 416,
+                    headers: {
+                        "Content-Range": `bytes */${size}`
+                    }
+                });
+            }
+
+            return new Response(blob.slice(start, end + 1), {
+                status: 206,
+                headers: {
+                    "Content-Type":
+                        cached.headers.get("Content-Type") ||
+                        "application/octet-stream",
+                    "Content-Range":
+                        `bytes ${start}-${end}/${size}`,
+                    "Content-Length": String(end - start + 1),
+                    "Accept-Ranges": "bytes"
+                }
+            });
+        }
+
+        if (cached) return cached;
+
+        const response = await fetch(request);
+
+        if (response.status === 200 && !range) {
+            try {
+                await cache.put(request, response.clone());
+            } catch (error) {
+                console.warn("Caching failed:", error);
+            }
+        }
+
+        return response;
+    })());
 });
