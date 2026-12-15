@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Clown Game - Game of Clown</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="clown-factory.css">
     <link rel="manifest" href="./manifest.json">
 </head>
 <body>
@@ -35,6 +36,7 @@
         <button id="cluny-court-button">Cluny Court</button>
         <button id="clown-convention-button">Clown Convention</button>
         <button id="clown-run-button" type="button" title="A darker dive awaits">Clown Surviveal</button>
+        <button id="clown-factory-button" type="button">Santa Clown's Factory</button>
         <button id="clown-case-button" type="button">
     Open a Clown Case
 </button>
@@ -368,7 +370,7 @@
 
     <section id="duel-screen" class="game-container duel-screen" hidden>
         <div class="duel-health-row">
-            <div class="health-card"><strong>You</strong><div class="health-track"><div id="duel-player-health" class="health-fill"></div></div><div id="duel-player-health-text"></div><div id="duel-player-hearts" class="hearts"></div></div>
+            <div class="health-card"><strong id="duel-player-name">You</strong><div class="health-track"><div id="duel-player-health" class="health-fill"></div></div><div id="duel-player-health-text"></div><div id="duel-player-hearts" class="hearts"></div></div>
             <div class="health-card bot-health-card">
                 <div id="duel-bot-speech-bubble" class="duel-bot-speech-bubble" role="status" aria-live="polite" hidden></div>
                 <div class="duel-bot-header">
@@ -563,9 +565,29 @@
 
     <div id="clown-shop-cosmetics"></div>
 
-    <h2>Clowns for Sale</h2>
+<h2>Backgrounds</h2>
+
+<div id="clown-shop-backgrounds"></div>
+
+<h2>Clowns for Sale</h2>
 
     <div id="clown-shop-clowns"></div>
+
+    <div id="clown-crab-case-shop">
+
+    <h2>Crab Case</h2>
+
+    <img src="case/crabcase.png"
+         alt="Crab Case"
+         id="clown-crab-case-image">
+
+    <p>Find Rarer Clowns Here!</p>
+
+    <button id="clown-buy-crab-case" type="button">
+        Open Crab Case — €35
+    </button>
+
+</div>
 
     <button id="clown-shop-back" type="button">
         Return to Menu
@@ -627,6 +649,8 @@ if (
 </script>
 
     <script src="christmas.js"></script>
+<section id="cf-screen" hidden><div id="cf-top"><h1>Santa Clown's Factory</h1><button id="cf-exit">End shift</button></div><div id="cf-stats"></div><div id="cf-rules"></div><div id="cf-board"></div><div id="cf-feedback" aria-live="polite"></div><div id="cf-dialog" hidden><div id="cf-santa"></div><div id="cf-bubble"><strong>Santa Clown</strong><p id="cf-speech"></p><button id="cf-prev" aria-label="Previous speech">←</button><span id="cf-page"></span><button id="cf-next" aria-label="Next speech">→</button></div></div></section>
+<script src="clown-factory-toys.js"></script><script src="clown-factory-rounds.js"></script><script src="clown-factory.js"></script>
 
 </body>
 </html>

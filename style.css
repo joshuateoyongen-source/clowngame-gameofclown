@@ -1695,7 +1695,7 @@ body:has(#home-screen[hidden]) #clown-shop-button {
     z-index: 10001;
     background: #080808;
     color: white;
-    padding: 85px 20px 30px;
+    padding: 85px 20px 100px;
     overflow-y: auto;
     text-align: center;
     box-sizing: border-box;
@@ -1718,7 +1718,31 @@ body:has(#home-screen[hidden]) #clown-shop-button {
 }
 
 #clown-shop-clowns {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 600px) {
+    #clown-shop-clowns {
+        gap: 6px;
+    }
+
+    #clown-shop-clowns .clown-shop-preview {
+        height: 90px;
+    }
+
+    #clown-shop-clowns .clown-shop-preview img {
+        height: 80px;
+    }
+
+    #clown-shop-clowns .clown-shop-item {
+        font-size: 11px;
+    }
+
+    #clown-shop-clowns button {
+        font-size: 10px;
+        padding: 6px 3px;
+        width: 100%;
+    }
 }
 
 .clown-shop-item {
@@ -1763,7 +1787,15 @@ body:has(#home-screen[hidden]) #clown-shop-button {
 }
 
 #clown-shop-back {
-    margin-top: 30px;
+    position: fixed;
+    bottom: calc(15px + env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    z-index: 10;
+    min-width: 180px;
+    background: #222;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.7);
 }
 
 .clown-shop-item small {
@@ -1817,7 +1849,11 @@ body:has(#home-screen[hidden]) #clown-shop-button {
 
 .clowny-white {
     color: white;
-    -webkit-text-stroke: 0.4px black;
+    -webkit-text-stroke: 1px black;
+    paint-order: stroke fill;
+    text-shadow:
+        1px 1px 0 black,
+        -1px -1px 0 black;
 }
 
 /* GROOVY */
@@ -1841,19 +1877,10 @@ body:has(#home-screen[hidden]) #clown-shop-button {
 
 .nametag-thunder {
     color: #247cff;
-    animation: clownThunder 3s infinite;
 }
 
-@keyframes clownThunder {
-    0%, 85%, 100% {
-        text-shadow: none;
-    }
-
-    90%, 94% {
-        text-shadow:
-            -5px -3px 4px yellow,
-             5px 3px 5px yellow;
-    }
+.thunder-letter {
+    display: inline-block;
 }
 
 /* TRIGGERFISH */
@@ -1894,4 +1921,77 @@ body.lower-jumpscare .nametag-thunder {
     .clown-nametag {
         animation: none !important;
     }
+}
+
+body.clown-run-active #clown-money-hud,
+body.christmas-surviveal #clown-money-hud {
+    display: none !important;
+}   
+
+
+.nametag-aura-purple {
+    color: #409cff;
+    text-shadow:
+        0 0 3px #a020f0,
+        0 0 7px #a020f0,
+        0 0 12px #a020f0;
+}
+
+#clown-shop-backgrounds {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    max-width: 720px;
+    margin: auto;
+}
+
+.clown-background-preview {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    border: 2px solid #666;
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+body.clown-custom-background:not(.clown-run-active):not(.christmas-surviveal) {
+    background-image: var(--clown-background-image);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+body.clown-custom-background #background-fish-container {
+    display: none !important;
+}
+
+#clown-crab-case-shop {
+    margin: 35px auto;
+    text-align: center;
+}
+
+#clown-crab-case-image {
+    display: block;
+    width: 220px;
+    max-width: 75%;
+    height: 180px;
+    object-fit: contain;
+    margin: 15px auto;
+}
+
+#clown-buy-crab-case {
+    padding: 12px 22px;
+    font-weight: bold;
+    color: white;
+    background: #a63c19;
+    border: 2px solid #ff984a;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+#clown-buy-crab-case:hover {
+    background: #c44c22;
 }

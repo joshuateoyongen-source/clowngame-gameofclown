@@ -1,0 +1,9 @@
+window.FactoryRounds=[
+ {belts:['standard','repair'],types:['normal','eye','tail'],count:12,speed:65},
+ {belts:['standard','repair'],types:['normal','eye','tail','dorsal','fin'],count:16,speed:75},
+ {belts:['standard','repair','paint'],types:['normal','eye','tail','colour','bars'],count:19,speed:80},
+ {belts:['standard','repair','paint'],types:['normal','fin','colour','bars','extra'],count:22,speed:90},
+ {belts:['standard','repair','paint','special'],types:['normal','eye','colour','bars','festive'],count:24,speed:95},
+ {belts:['standard','repair','paint','special','recycle'],types:['normal','tail','colour','extra','festive','crack'],count:26,speed:105},
+ {belts:['standard','repair','paint','special','recycle'],types:['normal','fin','eye','colour','bars','extra','festive','crack'],count:30,speed:115}
+];

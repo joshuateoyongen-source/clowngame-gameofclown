@@ -114,6 +114,7 @@
     const viewport = $("cc-window");
 
     let spinning = false;
+    let currentCaseType = "regular";
 
     const COLLECTION_KEY = "clownCaseCollection";
 
@@ -227,20 +228,29 @@ sellSound.volume = 0.7;
     }
 
     // Select rarity using the specified probabilities.
-    function rollTier() {
-        let roll = Math.random() * 100;
+    function rollTier(crabCase = false) {
+    const availableTiers = crabCase
+        ? tiers.slice(1)
+        : tiers;
 
-        for (const tier of tiers) {
-            roll -= tier.chance;
+    const totalChance = availableTiers.reduce(
+        (sum, tier) => sum + tier.chance,
+        0
+    );
 
-            if (roll < 0) return tier;
-        }
+    let roll = Math.random() * totalChance;
 
-        return tiers[tiers.length - 1];
+    for (const tier of availableTiers) {
+        roll -= tier.chance;
+
+        if (roll < 0) return tier;
     }
 
-    function rollClown() {
-        const tier = rollTier();
+    return availableTiers[availableTiers.length - 1];
+}
+
+    function rollClown(crabCase = false) {
+    const tier = rollTier(crabCase);
         const name = pick(Object.keys(tier.species));
 
         const images = imageMap.get(normalize(name));
@@ -412,11 +422,25 @@ if (window.clownSettings?.autoSaveCases) {
     return true;
 }
 
-    function openCase() {
-        if (spinning) return;
-if (!cashOutReward()) return;
+    function openCase(caseType = "regular") {
+    if (spinning) return false;
 
-spinning = true;
+    if (!cashOutReward()) return false;
+
+    if (caseType === "crab") {
+        if (!window.clownShop.spend(35)) {
+            return false;
+        }
+    }
+
+    currentCaseType = caseType;
+
+    $("cc-again").textContent =
+        caseType === "crab"
+            ? "Open Another Crab Case — €35"
+            : "Open Another Case";
+
+    spinning = true;
 
         $("cc-collection-button").hidden = true;
 $("cc-collection").hidden = true;
@@ -435,7 +459,9 @@ rewardSaved = false;
         playSound("normalitem");
 
         // The winner is selected before spinning.
-        const winner = rollClown();
+        const winner = rollClown(
+    currentCaseType === "crab"
+);
 
         const totalCards = 65;
         const winningIndex = 55;
@@ -450,9 +476,9 @@ const duration = fastCase ? 3800 : 7600;
 
         for (let i = 0; i < totalCards; i++) {
             const clown =
-                i === winningIndex
-                    ? winner
-                    : rollClown();
+    i === winningIndex
+        ? winner
+        : rollClown(currentCaseType === "crab");
 
             fragment.appendChild(makeCard(clown));
         }
@@ -834,14 +860,14 @@ currentReward = null;
     }
 
     $("clown-case-button").addEventListener(
-        "click",
-        openCase
-    );
+    "click",
+    () => openCase("regular")
+);
 
-    $("cc-again").addEventListener(
-        "click",
-        openCase
-    );
+$("cc-again").addEventListener(
+    "click",
+    () => openCase(currentCaseType)
+);
 
     $("cc-return").addEventListener(
         "click",
@@ -894,6 +920,13 @@ $("cc-sell-confirm").addEventListener(
 
 
 window.clownCaseShop = {
+
+    openCrabCase() {
+    openCase("crab");
+
+    return spinning &&
+        currentCaseType === "crab";
+},
 
     generateStock() {
         const stock = [];

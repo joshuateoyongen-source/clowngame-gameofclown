@@ -847,6 +847,110 @@ const fish = [
         species: "Allardi"
     },
     {
+        image: "images/anna1.JPG",
+        species: "Annamensis"
+    },
+    {
+        image: "images/anna2.jpeg",
+        species: "Annamensis"
+    },
+    {
+        image: "images/anna3.jpg",
+        species: "Annamensis"
+    },
+    {
+        image: "images/anna4.JPG",
+        species: "Annamensis"
+    },
+    {
+        image: "images/anna5.jpg",
+        species: "Annamensis"
+    },
+    {
+        image: "images/anna6.jpeg",
+        species: "Annamensis"
+    },
+    {
+        image: "images/anna7.jpeg",
+        species: "Annamensis"
+    },
+    {
+        image: "images/anna8.JPG",
+        species: "Annamensis"
+    },
+    {
+        image: "images/anna9.jpg",
+        species: "Annamensis"
+    },
+    {
+        image: "images/anna10.jpg",
+        species: "Annamensis"
+    },
+    {
+        image: "images/anna11.jpg",
+        species: "Annamensis"
+    },
+    {
+        image: "images/anna12.jpg",
+        species: "Annamensis"
+    },
+    {
+        image: "images/anna13.jpg",
+        species: "Annamensis"
+    },
+    {
+        image: "images/anna14.jpg",
+        species: "Annamensis"
+    },
+    {
+        image: "images/anna15.jpg",
+        species: "Annamensis"
+    },
+    {
+        image: "images/anna16.jpg",
+        species: "Annamensis"
+    },
+    {
+        image: "images/anna17.jpg",
+        species: "Annamensis"
+    },
+    {
+        image: "images/anna18.jpg",
+        species: "Annamensis"
+    },
+    {
+        image: "images/anna19.jpg",
+        species: "Annamensis"
+    },
+    {
+        image: "images/anna20.jpg",
+        species: "Annamensis"
+    },
+    {
+        image: "images/anna21.jpg",
+        species: "Annamensis"
+    },
+    {
+        image: "images/anna22.jpg",
+        species: "Annamensis"
+    },
+    {
+        image: "images/anna23.jpg",
+        species: "Annamensis"
+    },
+    {
+        image: "images/anna24.jpg",
+        species: "Annamensis"
+    },
+    {
+        image: "images/anna25.jpg",
+        species: "Annamensis"
+    },
+    {
+        image: "images/anna26.jpg",
+        species: "Annamensis"
+    },
+    {
         image: "images/barberi1.JPG",
         species: "Barberi"
     },
@@ -3275,6 +3379,146 @@ const fish = [
         species: "Latezonatus"
     },
     {
+        image: "images/laticlav1.JPG",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav2.JPG",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav3.jpg",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav4.jpg",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav5.jpg",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav6.jpg",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav7.jpg",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav8.jpg",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav9.jpg",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav10.jpg",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav11.jpg",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav12.jpg",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav13.jpg",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav14.jpg",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav14.webp",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav15.JPG",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav16.jpg",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav17.jpg",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav18.jpg",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav19.jpg",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav20.jpg",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav21.jpg",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav22.jpg",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav23.jpg",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav24.jpg",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav25.jpg",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav26.jpg",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav27.jpg",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav28.jpg",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav29.jpg",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav30.jpg",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav31.jpg",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav32.jpg",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav33.jpg",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav34.jpg",
+        species: "Laticlavius"
+    },
+    {
         image: "images/lat1.JPEG",
         species: "Latifaciatus"
     },
@@ -5527,22 +5771,6 @@ const fish = [
         species: "Perideraion"
     },
     {
-        image: "images/polymnus1.JPG",
-        species: "Polymnus"
-    },
-    {
-        image: "images/polymnus2.JPG",
-        species: "Polymnus"
-    },
-    {
-        image: "images/polymnus3.JPG",
-        species: "Polymnus"
-    },
-    {
-        image: "images/polymnus4.JPG",
-        species: "Polymnus"
-    },
-    {
         image: "images/polymnus5.JPG",
         species: "Polymnus"
     },
@@ -5555,14 +5783,6 @@ const fish = [
         species: "Polymnus"
     },
     {
-        image: "images/polymnus8.JPG",
-        species: "Polymnus"
-    },
-    {
-        image: "images/polymnus9.JPG",
-        species: "Polymnus"
-    },
-    {
         image: "images/polymnus10.jpg",
         species: "Polymnus"
     },
@@ -5571,19 +5791,7 @@ const fish = [
         species: "Polymnus"
     },
     {
-        image: "images/polymnus12.webp",
-        species: "Polymnus"
-    },
-    {
         image: "images/polymnus13.jpg",
-        species: "Polymnus"
-    },
-    {
-        image: "images/polymnus14.jpg",
-        species: "Polymnus"
-    },
-    {
-        image: "images/polymnus15.jpg",
         species: "Polymnus"
     },
     {
@@ -5600,10 +5808,6 @@ const fish = [
     },
     {
         image: "images/polymnus19.jpg",
-        species: "Polymnus"
-    },
-    {
-        image: "images/polymnus20.jpg",
         species: "Polymnus"
     },
     {
@@ -5667,31 +5871,11 @@ const fish = [
         species: "Polymnus"
     },
     {
-        image: "images/polymnus36.jpeg",
-        species: "Polymnus"
-    },
-    {
-        image: "images/polymnus37.jpeg",
-        species: "Polymnus"
-    },
-    {
-        image: "images/polymnus38.jpeg",
-        species: "Polymnus"
-    },
-    {
         image: "images/polymnus39.jpg",
         species: "Polymnus"
     },
     {
         image: "images/polymnus40.jpg",
-        species: "Polymnus"
-    },
-    {
-        image: "images/polymnus41.jpg",
-        species: "Polymnus"
-    },
-    {
-        image: "images/polymnus42.jpg",
         species: "Polymnus"
     },
     {
@@ -5712,10 +5896,6 @@ const fish = [
     },
     {
         image: "images/polymnus47.jpg",
-        species: "Polymnus"
-    },
-    {
-        image: "images/polymnus48.jpg",
         species: "Polymnus"
     },
     {
@@ -5744,42 +5924,6 @@ const fish = [
     },
     {
         image: "images/polymnus55.jpg",
-        species: "Polymnus"
-    },
-    {
-        image: "images/polymnus56.jpg",
-        species: "Polymnus"
-    },
-    {
-        image: "images/polymnus57.jpg",
-        species: "Polymnus"
-    },
-    {
-        image: "images/polymnus58.jpg",
-        species: "Polymnus"
-    },
-    {
-        image: "images/polymnus59.jpg",
-        species: "Polymnus"
-    },
-    {
-        image: "images/polymnus60.jpg",
-        species: "Polymnus"
-    },
-    {
-        image: "images/polymnus61.jpg",
-        species: "Polymnus"
-    },
-    {
-        image: "images/polymnus62.jpg",
-        species: "Polymnus"
-    },
-    {
-        image: "images/polymnus63.jpg",
-        species: "Polymnus"
-    },
-    {
-        image: "images/polymnus64.jpg",
         species: "Polymnus"
     },
     {
@@ -6755,6 +6899,9 @@ const fish = [
         species: "Tricinctus"
     }
 ];
+
+
+
 
 
 
@@ -7773,7 +7920,7 @@ const clownfishGuide = {
 
 
            "Polymnus": {
-        image: "images/polymnus1.JPG",
+        image: "images/polymnus28.jpg",
 
         scientificName: "Amphiprion polymnus",
 
@@ -7783,6 +7930,7 @@ const clownfishGuide = {
         whitebars: "3 White Bars (saddle)",
 
         identificationTips: [
+            "Polumnus Clowns are the only saddle Clowns that consistently have three white bars. Other saddle Clowns (Annamensis, Laticlavius and Sebae) usually only have two.",
             "The caudal fin of Polymnus is black, with a translucent white lining around it, forming a unique-looking fin. Sebae's is yellow instead.",
             "Polymnus has a 2nd white bar that resembles a saddle, curving upwards and away from the Clown's head. This is also found in Sebae.",
             "Polymnus males and females differ greatly in colouration; the females are almost entirely black apart from their white bars, and are much bigger compared to the males, who still have black colouration but are much more orange.",
@@ -7791,10 +7939,57 @@ const clownfishGuide = {
         ],
 
         similarSpecies:
-            "Sebae",
+            "Annamensis, Laticlavius, Sebae",
 
         extraNotes:
             "Watch this BBC video on Saddleback Clowns here: https://www.youtube.com/watch?v=rn6R4ncd2OU"  
+            
+    },
+
+               "Annamensis": {
+        image: "images/anna4.JPG",
+
+        scientificName: "Amphiprion annamensis",
+
+        description:
+            "Annamensis Clowns are a subspecies of A. polymnus. They are found around the South China Sea, from the Ryukyu Arc south to Indonesia.",
+
+        whitebars: "2 White Bars (saddle)",
+
+        identificationTips: [
+            "Annamensis Clowns only have two white bars, instead of three in Polymnus. (This is also true for Sebae and Laticlavius).",
+            "Annamensis Clowns have a VERY thick saddle bar (the second white bar), which causes it to resemble a white circle on the Clown's back.",
+            "Compared to Laticlavius and Polymnus, Annamensis Clowns are generally more orange, and have less black colouration.",
+        ],
+
+        similarSpecies:
+            "Laticlavius, Polymnus, Sebae",
+
+        extraNotes:
+            "Auntie Anna is gay for!"  
+            
+    },
+
+                   "Laticlavius": {
+        image: "images/laticlav28.jpg",
+
+        scientificName: "Amphiprion laticlavius",
+
+        description:
+            "Laticlavius Clowns are a subspecies of A. polymnus. They are found from Raja Ampat to the Solomon Islands, including around New Guinea.",
+
+        whitebars: "2 White Bars (saddle)",
+
+        identificationTips: [
+            "Compared to Polymnus, Laticlavius only has two bars instead of three. (This is also true for Annamensis and Sebae)",
+            "Laticlavius Clowns have a saddle (rear white bar) that is shaped like the letter 'P' unlike Annamensis. This bar is also usually less curved than in Polymnus."
+        ],
+
+        similarSpecies:
+            "Annamensis, Polymnus, Sebae",
+
+        extraNotes:
+            "PIURA RIOJA ONSEN ARENA  CHALK ETHIC TIARA HAGUE!"  
             
     },
 
@@ -8572,6 +8767,9 @@ const backgroundFishContainer =
 
 
 function createBackgroundFish() {
+    if (
+    document.body.classList.contains("clown-custom-background")
+) return;
     if (document.body.classList.contains("battery-saver")) {
     return;
 }
@@ -10254,6 +10452,10 @@ function startDuel(mode) {
     if (duelBotSpeechBubble) { duelBotSpeechBubble.hidden = true; duelBotSpeechBubble.textContent = ""; duelBotSpeechBubble.classList.remove("visible", "fading"); }
     duelMode=mode; duelActive=true; window.duelActive=true; duelRoundActive=false; duelRoundNumber=0; duelPlayerMultiplierStacks=0; duelBotMultiplierStacks=0;
     duelOpponentName.textContent=selectedClunyBot.name;
+    window.clownShop?.applyNametag(
+    document.getElementById("duel-player-name"),
+    window.clownShop.getEquipped()
+);
     duelOpponentImage.src = selectedClunyBot.image;
     duelOpponentImage.alt = `${selectedClunyBot.name} portrait`;
     duelOpponentImage.hidden = false;

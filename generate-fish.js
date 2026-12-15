@@ -33,6 +33,7 @@ const speciesMap = {
     akallopisos: "Akallopisos",
     akindynos: "Akindynos",
     allardi: "Allardi",
+    anna: "Annamensis",
     barberi: "Barberi",
     bicinctus: "Bicinctus",
 
@@ -60,6 +61,7 @@ const speciesMap = {
     late: "Latezonatus",
 
     // Special filename
+    laticlav: "Laticlavius",
     lat: "Latifaciatus",
 
     leucokranos: "Leucokranos",

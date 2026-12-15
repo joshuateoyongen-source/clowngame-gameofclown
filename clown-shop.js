@@ -10,6 +10,7 @@
 
     const cosmetics = [
         ["aura", "Aura"],
+        ["aura-purple", "Aura"],
         ["deep", "Deep"],
         ["rainbow", "For Every Clown"],
         ["clowny", "Clowny"],
@@ -18,11 +19,40 @@
         ["triggerfish", "Triggerfish"]
     ];
 
+    const backgrounds = [
+    {
+        id: "regular",
+        name: "Regular",
+        image: "",
+        price: 0
+    },
+    {
+        id: "reef",
+        name: "Reef",
+        image: "reefpano3.jpg",
+        price: 750
+    },
+    {
+        id: "never-forget",
+        name: "Never Forget",
+        image: "images/maohiensis43.jpeg",
+        price: 1000
+    },
+    {
+        id: "nigripping",
+        name: "A Ni-gripping Dive",
+        image: "images/nigripes11.webp",
+        price: 1000
+    }
+];
+
     let data = {
         cents: 0,
         owned: [],
         equipped: "",
-        completedLessons: []
+        completedLessons: [],
+ownedBackgrounds: ["regular"],
+equippedBackground: "regular"
     };
 
     try {
@@ -58,6 +88,10 @@
 
     function animateMoney() {
         if (document.hidden) return;
+        if (
+    document.body.classList.contains("clown-run-active") ||
+    document.body.classList.contains("christmas-surviveal")
+) return;
         if (window.clownSettings?.batterySaver) return;
 
         const target = $("clown-money-icon")
@@ -152,8 +186,70 @@
         return true;
     }
 
+const thunderTimers = new WeakMap();
+
+function startThunder(element) {
+    clearTimeout(thunderTimers.get(element));
+
+    function schedule() {
+        const delay = 1000 + Math.random() * 1700;
+
+        const timer = setTimeout(() => {
+            if (
+                !element.isConnected ||
+                !element.classList.contains("nametag-thunder")
+            ) return;
+
+            if (
+                !document.hidden &&
+                element.getClientRects().length > 0 &&
+                !window.clownSettings?.batterySaver &&
+                !window.clownSettings?.lowerJumpscare &&
+                !matchMedia("(prefers-reduced-motion: reduce)").matches
+            ) {
+                const letters = Array.from(
+                    element.querySelectorAll(".thunder-letter")
+                );
+
+                const count = Math.min(
+                    letters.length,
+                    Math.random() < 0.5 ? 1 : 2
+                );
+
+                for (let i = 0; i < count; i++) {
+                    const index = Math.floor(
+                        Math.random() * letters.length
+                    );
+
+                    const letter = letters.splice(index, 1)[0];
+
+                    letter.animate([
+                        { textShadow: "none" },
+                        {
+                            textShadow:
+                                "0 0 4px yellow, 0 0 9px yellow",
+                            color: "#ffff80"
+                        },
+                        { textShadow: "none" }
+                    ], {
+                        duration: 180
+                    });
+                }
+            }
+
+            schedule();
+        }, delay);
+
+        thunderTimers.set(element, timer);
+    }
+
+    schedule();
+}
+
+
     function applyNametag(element, effect) {
         if (!element) return;
+        clearTimeout(thunderTimers.get(element));
 
         const name = element.textContent;
 
@@ -171,6 +267,22 @@
 
         element.style.color = "";
         element.classList.add("nametag-" + effect);
+        if (effect === "thunder") {
+    element.replaceChildren();
+
+    Array.from(name).forEach(letter => {
+        const span = document.createElement("span");
+        span.textContent = letter;
+
+        if (letter.trim()) {
+            span.className = "thunder-letter";
+        }
+
+        element.appendChild(span);
+    });
+
+    startThunder(element);
+}
 
         if (effect === "clowny") {
             element.replaceChildren();
@@ -240,6 +352,114 @@
             grid.appendChild(card);
         }
     }
+
+function applyBackground() {
+    const background = backgrounds.find(
+        item => item.id === data.equippedBackground
+    ) || backgrounds[0];
+
+    document.body.classList.toggle(
+        "clown-custom-background",
+        background.id !== "regular"
+    );
+
+    if (background.image) {
+        document.body.style.setProperty(
+            "--clown-background-image",
+            `url("${background.image}")`
+        );
+
+        document.getElementById(
+            "background-fish-container"
+        )?.replaceChildren();
+
+    } else {
+        document.body.style.removeProperty(
+            "--clown-background-image"
+        );
+    }
+}
+
+function renderBackgrounds() {
+    const grid = $("clown-shop-backgrounds");
+    grid.replaceChildren();
+
+    for (const background of backgrounds) {
+        const card = document.createElement("div");
+        card.className = "clown-shop-item";
+
+        const preview = document.createElement("div");
+        preview.className = "clown-background-preview";
+
+        if (background.image) {
+            preview.style.backgroundImage =
+                `url("${background.image}")`;
+        } else {
+            preview.style.backgroundImage =
+                "linear-gradient(180deg,#0077b6,#023e8a)";
+        }
+
+        const title = document.createElement("strong");
+        title.textContent = background.name;
+
+        const button = document.createElement("button");
+
+        const owned = data.ownedBackgrounds.includes(
+            background.id
+        );
+
+        const equipped =
+            data.equippedBackground === background.id;
+
+        button.textContent = equipped
+            ? "Equipped"
+            : owned
+                ? "Equip"
+                : "Buy — " + formatMoney(background.price);
+
+        button.disabled = equipped;
+
+        button.onclick = () => {
+            const previous = {
+                ...data,
+                ownedBackgrounds: [...data.ownedBackgrounds]
+            };
+
+            if (!owned) {
+                if (!confirm(
+                    `Buy ${background.name} for ${formatMoney(background.price)}?`
+                )) return;
+
+                const cost = background.price * 100;
+
+                if (data.cents < cost) {
+                    alert("You do not have enough euros!");
+                    return;
+                }
+
+                data.cents -= cost;
+                data.ownedBackgrounds.push(background.id);
+            }
+
+            data.equippedBackground = background.id;
+
+            try {
+                save();
+            } catch (error) {
+                data = previous;
+                alert("Could not save your background.");
+                return;
+            }
+
+            updateBalance();
+            applyBackground();
+            renderBackgrounds();
+        };
+
+        card.append(preview, title, button);
+        grid.appendChild(card);
+    }
+}
 
     function renderClowns() {
         const grid = $("clown-shop-clowns");
@@ -312,7 +532,8 @@
         $("clown-shop-screen").hidden = false;
 
         renderCosmetics();
-        renderClowns();
+renderBackgrounds();
+renderClowns();
     }
 
     function closeShop() {
@@ -321,6 +542,7 @@
 
         // Remove previews so their animations stop.
         $("clown-shop-cosmetics").replaceChildren();
+        $("clown-shop-backgrounds").replaceChildren();
         $("clown-shop-clowns").replaceChildren();
     }
 
@@ -347,6 +569,21 @@
     $("clown-shop-button").onclick = openShop;
     $("clown-shop-back").onclick = closeShop;
 
+    $("clown-buy-crab-case").onclick = () => {
+    if (!confirm("Open a Crab Case for €35?")) {
+        return;
+    }
+
+    if (window.clownCaseShop.openCrabCase()) {
+        $("clown-shop-screen").hidden = true;
+
+        $("clown-shop-cosmetics").replaceChildren();
+        $("clown-shop-backgrounds").replaceChildren();
+        $("clown-shop-clowns").replaceChildren();
+    }
+};
+
     updateBalance();
+applyBackground();
 
 })();

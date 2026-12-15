@@ -204,6 +204,12 @@ function stopIntroMusic() {
 musicbox.loop = true;
 musicbox.volume = 0;
 
+musicbox.preload = "auto";
+
+musicbox.addEventListener("error", () => {
+    console.warn("Music box loading failed:", musicbox.error);
+});
+
 let musicboxFadeId = null;
 
 function fadeMusicbox(targetVolume, duration = 1500) {
@@ -213,8 +219,12 @@ function fadeMusicbox(targetVolume, duration = 1500) {
     const startTime = performance.now();
 
     if (targetVolume > 0) {
-        musicbox.play().catch(() => {});
-    }
+    musicbox.muted = false;
+
+    musicbox.play().catch(error => {
+        console.warn("Music box playback failed:", error);
+    });
+}
 
     function animate(now) {
         const progress = Math.min(1, (now - startTime) / duration);
@@ -260,7 +270,7 @@ anemoneHealAmount:50, anemoneSafeUntil:0, anemonePausedDistance:0
     {id:'plaster',name:'Plaster',cost:1,desc:'Immediately heal 150 HP.',immediate:true},
     {id:'vitamins',name:'Vitamins',cost:5,desc:'Heal 50 HP at the start of each day.'},
     {id:'clyde',name:'Hidden Clyde',cost:3,desc:'Mark seven incorrect species with a red cross.'},
-    {id:'saddle',name:'Clown Saddle',cost:2,desc:'Highlight Ephippium, Polymnus or Sebae when correct.'},
+    {id:'saddle',name:'Clown Saddle',cost:2,desc:'Highlight Ephippium, Polymnus, Annamensis, Laticlavius or Sebae when correct.'},
     {id:'pill',name:'Clown Pill',cost:15,desc:'Immediately restore full health.',immediate:true},
     {id:'kash',name:'Kash',cost:3,desc:'Immediately gain 0–4 coins and heal 10–200 HP.',immediate:true},
     {id:'batteries',name:'Batteries',cost:3,desc:'Double the flashlight viewing diameter.'},
@@ -1078,7 +1088,7 @@ case 'anemonesupport':
     }
     const lower=correct.toLowerCase();
     const exact=(condition)=>{if(condition){mark(correct,'★');exactHints.add(correct);}};
-    exact(hasItem('saddle')&&['ephippium','polymnus','sebae'].some(x=>lower.includes(x)));
+    exact(hasItem('saddle')&&['ephippium','polymnus','sebae','annamensis','laticlavius'].some(x=>lower.includes(x)));
     exact(hasItem('degree')&&['allardi','fuscocaudatus','chrysogaster','latifaciatus'].some(x=>lower.includes(x)));
     exact(hasItem('beanie')&&lower.includes('barberi'));
     exact(hasItem('ketchup')&&['barberi','frenatus','melanopus','ephippium','rubrocinctus'].some(x=>lower.includes(x)));
