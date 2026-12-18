@@ -2,7 +2,7 @@
 // Generated from the project's CSV file list.
 // The first online visit downloads the listed game assets for offline use.
 
-const CACHE_NAME = "clown-game-offline-v16";
+const CACHE_NAME = "clown-game-offline-v17";
 const ASSET_CACHE = "clown-game-assets-v1";
 const ASSET_MANIFEST_VERSION = "24dfe88658e9";
 const APP_SHELL = [
@@ -47,6 +47,7 @@ const ASSETS_TO_CACHE = [
   "bot-images/Jmd.png",
   "bot-images/kash.png",
   "bot-images/leclown.png",
+  "case/silver.png",
   "bot-images/maxv.png",
   "bot-images/ohnepixel-1552739637.png",
   "bot-images/rosie.png",
@@ -1386,6 +1387,10 @@ const ASSETS_TO_CACHE = [
 "horrormusic/darkerer.mp3",
 "christmas/sleighbell.mp3",
 "horrormusic/horrorcountdown.mp3",
+"horrormusic/catchup.mp3",
+"horrormusic/evillaugh1.mp3",
+"horrormusic/evillaugh2.mp3",
+"horrormusic/evillaugh3.mp3",
 "horrormusic/horrorguessednew.mp3",
 "horrormusic/step.mp3",
 "horrormusic/triggerfish.png",

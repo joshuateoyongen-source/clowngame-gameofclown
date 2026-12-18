@@ -850,6 +850,7 @@ anemoneMessage.style.animation = '';
   const coinSpendSound=new Audio('horrormusic/coinspend.mp3');coinSpendSound.preload='auto';
   function playCoinSpend(){coinSpendSound.pause();coinSpendSound.currentTime=0;coinSpendSound.play().catch(()=>{});}
   function applyDamage(amount){
+    if(state.specialDay)return 0;
     let damage=Math.max(0,Math.round(amount));
     if(hasItem('armour'))damage=Math.round(damage*.8);
     if(hasItem('converter') && damage>0){
@@ -876,6 +877,7 @@ anemoneMessage.style.animation = '';
     setTimeout(()=>number.remove(),1500);
   }
   function heal(amount){
+    if(state.specialDay)return;
     const before=state.hp;
     state.hp=Math.min(MAX_HP,state.hp+Math.max(0,Math.round(amount)));
     setHp(state.hp);
@@ -1066,6 +1068,7 @@ case 'anemonesupport':
     ui.screen.classList.toggle('cr-battery-light',hasItem('batteries'));
     ui.screen.classList.toggle('cr-monochrome',(state.day===49||(state.day%7===0&&!hasItem('reefheal')&&!hasItem('sketchygoggles'))));
     ui.screen.classList.toggle('cr-morpho',state.day%7===0&&state.day!==49&&!hasItem('reefheal')&&hasItem('sketchygoggles'));
+    if(state.specialDay)ui.screen.classList.remove('cr-monochrome','cr-morpho');
     for(const clue of state.clues) if(clue.element)clue.element.classList.toggle('cr-clue-glow',hasItem('helmet'));
     triggerShadow.classList.toggle('cr-spear-target',hasItem('spear'));
     updateLantern();
@@ -1200,6 +1203,7 @@ desc.textContent = item.desc || '';
         playCoinSpend();
         if(!item.immediate){state.inventory.push(item.id);state.owned.add(item.id);}
         applyItem(item);
+        if(state.hp<=0){endRun('health');return;}
         item.sold=true;
         try{await animatePurchasedItem(card,art);}
         finally{shopPurchaseAnimating=false;if(state.shopOpen)renderShop();}
@@ -1283,7 +1287,56 @@ desc.textContent = item.desc || '';
     if (!audio) return;
     try { if (restart) audio.currentTime=0; const p=audio.play(); if(p && p.catch) p.catch(()=>{}); } catch (_) {}
   };
+  const evilLaughSounds = [1,2,3].map(n => new Audio(SFX_DIR + `evillaugh${n}.mp3`));
+  const catchupSound = new Audio(SFX_DIR + 'catchup.mp3');
+  [...evilLaughSounds, catchupSound].forEach(a => a.preload='auto');
+  function playEvilLaugh(){
+    const chance=state.specialDay?1:({7:.7,14:.2,21:.15,35:.7,49:1}[state.day]||0);
+    if(Math.random()<chance)play(pick(evilLaughSounds));
+  }
+  const nearDeathScene=document.createElement('div');
+  nearDeathScene.className='cr-near-death-scene';nearDeathScene.hidden=true;
+  nearDeathScene.innerHTML='<strong>You are Weak</strong><span>The Triggerfish has caught up to you</span>';
+  ui.screen.append(nearDeathScene);
+  const nearDeathLabel=document.createElement('strong');
+  nearDeathLabel.className='cr-near-death-label';nearDeathLabel.textContent='You are near the verge of death';nearDeathLabel.hidden=true;
+  ui.hp.closest('.cr-health').after(nearDeathLabel);
+  const resultHeading=ui.result.querySelector('h2');
+  const originalResultHeading=resultHeading.textContent;
+  let specialGeneration=0;
+  function specialAppearance(on){
+    ui.screen.classList.toggle('cr-special-day',on);
+    ui.day.hidden=on;ui.hp.closest('.cr-health').hidden=on;nearDeathLabel.hidden=!on;
+    resultHeading.textContent=on?"You've survived without any health":originalResultHeading;
+  }
+  function resetSpecial(){
+    ++specialGeneration;state.specialDay=false;state.specialUsedDay=null;
+    nearDeathScene.hidden=true;nearDeathScene.classList.remove('cr-near-death-visible');specialAppearance(false);
+  }
+  async function startSpecialDay(){
+    if(!state.running||state.specialDay||state.specialUsedDay===state.day)return;
+    state.specialUsedDay=state.day;state.specialDay=true;
+    const generation=++specialGeneration;
+    state.active=false;cancelAnimationFrame(state.raf);stopAnemoneRefuge(false);
+    stopAudio();hideFamilyHint();setGameHudVisible(false);
+    ui.inspect.hidden=true;ui.guessPanel.hidden=true;inventoryModal.hidden=true;merchant.hidden=true;state.shopOpen=false;state.inventoryPaused=false;ui.screen.classList.remove('cr-shop-hud');shopPurchaseAnimating=false;
+    await fadeToBlack();
+    if(!state.running||generation!==specialGeneration)return;
+    setOverlay(null);specialAppearance(true);
+    nearDeathScene.hidden=false;play(catchupSound);
+    await fadeFromBlack();
+    if(!state.running||generation!==specialGeneration)return;
+    nearDeathScene.classList.add('cr-near-death-visible');
+    await wait(5000);
+    if(!state.running||generation!==specialGeneration)return;
+    await fadeToBlack();
+    if(!state.running||generation!==specialGeneration)return;
+    nearDeathScene.hidden=true;nearDeathScene.classList.remove('cr-near-death-visible');
+    catchupSound.pause();catchupSound.currentTime=0;
+    startDay();
+  }
   function stopAudio() {
+    [...evilLaughSounds,catchupSound].forEach(a=>{a.pause();a.currentTime=0;});
     ui.screen.style.setProperty('--cr-danger', '0');
     ui.music.pause(); ui.music.currentTime=0;
     niceMusic.pause();niceMusic.currentTime=0;
@@ -1734,6 +1787,7 @@ if (Math.abs(ui.music.volume - targetVolume) >= 0.005) {
     ui.music.volume = targetVolume;
 }
     if (state.distance<=0) {
+      if(state.specialDay){endRun('caught');return;}
       if(hasItem('hushmoney')&&!state.hushUsedToday&&state.coins>=10+5*state.hushUses){
         changeCoins(-(10+5*state.hushUses));state.hushUses++;state.hushUsedToday=true;
         state.distanceBonus+=30;state.distance=30;ui.distance.textContent='30 m away';
@@ -1896,11 +1950,14 @@ await startDay();
     state.active=false; cancelAnimationFrame(state.raf);
     // Hide the reef before the countdown
 ui.world.classList.remove('cr-reef-visible');
+    specialAppearance(!!state.specialDay);
+    if(!state.specialDay){
     changeCoins(2+(hasItem('farmrelax')?1:0)+(hasItem('farm3')?2:0));
     state.kazooUsed=false;
     state.spearClicks=0;state.spearLastClick=0;
     state.vestUsedToday=false;state.hushUsedToday=false;
     if(hasItem('skunkspray')&&Math.random()<.75)applyDamage(20);
+    if(state.hp<=0){endRun('health');return;}
     state.decoyCheckedDay=false;state.decoyDistractedUntil=0;state.decoySlowForDay=false;
     if(hasItem('csgloves') && state.coins>0){changeCoins(-1);state.csGlovesDistance++;}
     if(hasItem('vitamins'))heal(state.anemoneHealAmount);
@@ -1923,7 +1980,10 @@ if (hasItem('voil')) {
 if (hasItem('phonefren') && Math.random() < 0.13) {
     restoreAnemone();
 }
-    state.dark=state.day%5===0||state.day===49;
+    }
+    if(state.specialDay){state.decoyCheckedDay=false;state.decoyDistractedUntil=0;state.decoySlowForDay=false;state.kazooUsed=false;state.guessLockUntil=0;}
+    if(!state.specialDay && state.hp<=0){endRun('health');return;}
+    state.dark=state.specialDay||state.day%5===0||state.day===49;
     ui.screen.style.setProperty('--cr-danger', '0');
     ui.screen.classList.toggle(
     'cr-monochrome',
@@ -1949,6 +2009,7 @@ if (state.day >= 44 && state.day <= 48) {
 if (state.day === 49) {
     state.catchTime = 0.5 * 10;
 }
+    if(state.specialDay)state.catchTime=5/.95;
     state.elapsed=0; state.lastTick=0;
     state.heldDistanceBonus=ownedDistanceBonus();
     state.distanceBonus=state.pendingDistance+(state.mungNextDay?20:0)+state.heldDistanceBonus+state.giftDistanceBonus;
@@ -1964,8 +2025,10 @@ state.species = selected.name;
     createClues(selected.imgs);
     ui.guess.value=available[0].name;
     refreshItemEffects();
+    if(state.specialDay)ui.screen.classList.remove('cr-monochrome','cr-morpho');
     configureMusic();
 if (!await countdown()) return;
+playEvilLaugh();
 setGameHudVisible(true);
 if (state.day === 1) {
   const world = document.getElementById('cr-world');
@@ -2039,15 +2102,19 @@ state.raf = requestAnimationFrame(tick);
     // Don't play the locked sound over it.
     let damage=forcedDamage!==null?forcedDamage:(guess===state.species?correctDamage(state.elapsed)*3:similarDamage(state.elapsed,state.inspected.size));
     const before=state.hp;
+    const special=!!state.specialDay;
     // The orb doubles damage from incorrect guesses at its two remembered species.
     if(guess!==null&&guess!==state.species&&hasItem('orb')&&['chrysopterus','maohiensis'].some(x=>state.species.toLowerCase().includes(x)))damage*=2;
     damage=applyDamage(damage);
     // End-of-day passive effects apply once per completed day.
     const actualHealthLost = before - state.hp;
+    if(!special){
     if(hasItem('detector')&&Math.random()<.5)changeCoins(1);
-    if(hasItem('mints')&&Math.random()<.5)heal(65);
+    if(state.hp>0&&hasItem('mints')&&Math.random()<.5)heal(65);
+    }
+    if(special){state.hp=2000;MAX_HP=Math.max(MAX_HP,2000);setHp(state.hp);}
 const wasCorrect = guess !== null && guess === state.species;
-    state.history.push({day:state.day,answer:state.species,guess,correct: wasCorrect,healthLost: actualHealthLost,clues:[...state.clues]});
+    if(!special)state.history.push({day:state.day,answer:state.species,guess,correct: wasCorrect,healthLost: actualHealthLost,clues:[...state.clues]});
     ui.music.pause();
     ui.music.currentTime = 0;
     ui.music.volume = 0;
@@ -2067,10 +2134,11 @@ const wasCorrect = guess !== null && guess === state.species;
     }
     $('cr-result-answer').textContent=`It was ${state.species}.`;
     $('cr-result-guess').textContent=guess===null?'Pepper Spray saved you from the triggerfish.':`Your guess: ${guess}`;
-    $('cr-damage').textContent=`−${damage.toLocaleString()} HP`;
+    $('cr-damage').textContent=special?'+2000HP':`−${damage.toLocaleString()} HP`;
     ui.next.hidden = state.hp <= 0;
     ui.next.disabled = state.hp <= 0;
-    if(state.day===49){
+    if(special){ui.next.textContent=state.day===49?'Escape the Reef':'Continue to Next Day';}
+    else if(state.day===49){
       ui.next.textContent='Escape the Reef';
     }else if(state.day===48){
       ui.next.innerHTML='Go to <span style="color:#b90012;font-weight:900;text-shadow:0 0 8px #770000">Day 49</span>';
@@ -2082,6 +2150,7 @@ const wasCorrect = guess !== null && guess === state.species;
 if (!state.running) return;
 
 setOverlay('result');
+if(special){ui.screen.classList.add('cr-special-result');}
 setHp(before);
 
 await fadeFromBlack();
@@ -2111,7 +2180,7 @@ if (!state.running) return;
 
     const guess=ui.guess.value;
 
-    if (!similarEnough(guess,state.species)) {
+    if ((state.specialDay && guess!==state.species) || !similarEnough(guess,state.species)) {
         const safe=anemoneActive();
         const lockout=safe?2000:(hasItem('shield')?0:6000);
         state.guessLockUntil=Date.now()+lockout;
@@ -2206,6 +2275,8 @@ record.clues.forEach(clue => {
     triggerShadow.classList.remove('cr-shadow-visible');
 clearTimeout(shadowHideTimer);
     if (!state.running) return;
+    if(reason==='health'&&!state.specialDay&&state.specialUsedDay!==state.day){startSpecialDay();return;}
+    if(state.specialDay){specialAppearance(false);state.specialDay=false;evilLaughSounds.forEach(a=>{a.pause();a.currentTime=0;});}
     state.active = false;
 cancelAnimationFrame(state.raf);
 cancelDeathTransition();
@@ -2380,6 +2451,7 @@ fadeMusicbox(0.28, 2000);
   }
   
   function startRun() {
+    resetSpecial();ui.screen.classList.remove('cr-special-result');
     ++finaleGeneration;finaleScene.hidden=true;finaleScene.replaceChildren();finaleScene.style.opacity='1';
     if (typeof jumpAudioContext !== 'undefined') {
     jumpAudioContext.resume().catch(console.warn);
@@ -2417,6 +2489,7 @@ playSurvivealIntro(generation).then(completed => {
 });
   }
   function exitRun() {
+    resetSpecial();ui.screen.classList.remove('cr-special-result');
     stopForebodingMusic();
     ++finaleGeneration;finaleScene.hidden=true;finaleScene.replaceChildren();finaleScene.style.opacity='1';
     stopAnemoneRefuge(false);returnButton.hidden=true;
@@ -2442,6 +2515,7 @@ introMusic.volume = 0;
   ui.restart.addEventListener('click',startRun);
   ui.next.addEventListener('click',()=>{
     if(!state.running||state.hp<=0)return;
+    if(state.specialDay){state.specialDay=false;specialAppearance(false);ui.screen.classList.remove('cr-special-result');}
     if(state.day===49){finalDayEscape();return;}
     if(state.day===48){finalDayTheft();return;}
     if(state.day>=state.nextMerchantDay)openShop();

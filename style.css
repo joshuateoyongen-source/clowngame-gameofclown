@@ -1995,3 +1995,16 @@ body.clown-custom-background #background-fish-container {
 #clown-buy-crab-case:hover {
     background: #c44c22;
 }
+/* Clown Surviveal: near-death encounter */
+.cr-near-death-scene {position:absolute;inset:0;z-index:18;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;box-sizing:border-box;pointer-events:none;}
+.cr-near-death-scene[hidden],.cr-near-death-label[hidden],#clown-run-screen.cr-special-day #cr-day,#clown-run-screen.cr-special-day .cr-health {display:none!important;}
+.cr-near-death-scene strong,.cr-near-death-scene span {opacity:0;transition:opacity 1.4s ease;font-weight:900;}
+.cr-near-death-scene strong {font-size:clamp(40px,8vw,100px);color:#a00012;}
+.cr-near-death-scene span {font-size:clamp(20px,4vw,48px);color:#ff182b;transition-delay:.65s;}
+.cr-near-death-scene.cr-near-death-visible strong,.cr-near-death-scene.cr-near-death-visible span {opacity:1;}
+.cr-near-death-label {color:#ff2638;font-size:clamp(14px,2.5vw,24px);text-shadow:0 0 8px #a00012;}
+#clown-run-screen.cr-special-day #cr-world {filter:brightness(.15) saturate(.75)!important;}
+#clown-run-screen.cr-special-day #cr-inspect-image {filter:brightness(.35) saturate(.85)!important;}
+#clown-run-screen.cr-special-result #cr-result h2 {color:#ff2638;letter-spacing:normal;}
+#clown-run-screen.cr-special-result #cr-damage {color:#fff;order:-1;padding:0 0 12px;}
+#clown-run-screen.cr-special-result .cr-result-health {display:flex;flex-direction:column;}

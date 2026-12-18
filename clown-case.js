@@ -40,7 +40,8 @@
                 Rubrocinctus: 10.20,
                 Leucokranos: 16.20,
                 Tricinctus: 17.50,
-                Chrysopterus: 14.30
+                Chrysopterus: 14.30,
+                Annamensis: 10.55,
             }
         },
         {
@@ -55,7 +56,8 @@
                 Latezonatus: 38.40,
                 Chrysargyrus: 32.70,
                 Japonicus: 33.10,
-                Epigrammata: 29.50
+                Epigrammata: 29.50,
+                Laticlavius: 19.00,
             }
         },
         {
@@ -81,6 +83,13 @@
             }
         }
     ];
+
+    const RANDOM_TIER_CHANCE = 0.01;
+
+const randomTier = {
+    color: "192, 192, 192",
+    random: true
+};
 
     const conditions = [
         {
@@ -227,8 +236,11 @@ sellSound.volume = 0.7;
         }
     }
 
-    // Select rarity using the specified probabilities.
     function rollTier(crabCase = false) {
+    if (!crabCase && Math.random() < RANDOM_TIER_CHANCE) {
+        return randomTier;
+    }
+
     const availableTiers = crabCase
         ? tiers.slice(1)
         : tiers;
@@ -249,8 +261,33 @@ sellSound.volume = 0.7;
     return availableTiers[availableTiers.length - 1];
 }
 
+function rollRandomRewardTier() {
+    const weights = [
+        [tiers[4], 15], // Gold
+        [tiers[3], 15], // Red
+        [tiers[2], 30], // Pink
+        [tiers[1], 30]  // Purple
+    ];
+
+    let roll = Math.random() * 90;
+
+    for (const [tier, weight] of weights) {
+        roll -= weight;
+
+        if (roll < 0) return tier;
+    }
+
+    return tiers[1];
+}
+
     function rollClown(crabCase = false) {
-    const tier = rollTier(crabCase);
+    const rolledTier = rollTier(crabCase);
+
+const isRandom = rolledTier === randomTier;
+
+const tier = isRandom
+    ? rollRandomRewardTier()
+    : rolledTier;
         const name = pick(Object.keys(tier.species));
 
         const images = imageMap.get(normalize(name));
@@ -258,48 +295,63 @@ sellSound.volume = 0.7;
         return {
             tier,
             name,
+            isRandom: isRandom,
             image: images?.length ? pick(images) : "",
             baseValue: tier.species[name]
         };
     }
 
     // Build an individual scrolling card.
-    function makeCard(clown) {
-        const card = document.createElement("div");
+function makeCard(clown) {
+    const card = document.createElement("div");
 
-        card.className = "cc-item";
+    card.className = "cc-item";
 
-        card.style.setProperty(
-            "--cc-color",
-            clown.tier.color
-        );
+    card.style.setProperty(
+        "--cc-color",
+        clown.isRandom
+            ? randomTier.color
+            : clown.tier.color
+    );
 
-        const name = document.createElement("div");
-        name.className = "cc-item-name";
+    const name = document.createElement("div");
+    name.className = "cc-item-name";
 
-        if (clown.tier.gold) {
-            const symbol = document.createElement("img");
+    if (clown.isRandom) {
+        const symbol = document.createElement("img");
 
-symbol.src = "case/gold.png";
-symbol.alt = "Rare Clown";
-symbol.className = "cc-gold-symbol";
+        symbol.src = "case/silver.png";
+        symbol.alt = "Random";
+        symbol.className = "cc-gold-symbol";
 
-            name.textContent = "Rare Clown";
+        name.textContent = "Random";
 
-            card.append(symbol, name);
-        } else {
-            const image = document.createElement("img");
+        card.append(symbol, name);
 
-            if (clown.image) image.src = clown.image;
+    } else if (clown.tier.gold) {
+        const symbol = document.createElement("img");
 
-            image.alt = clown.name;
-            name.textContent = clown.name;
+        symbol.src = "case/gold.png";
+        symbol.alt = "Rare Clown";
+        symbol.className = "cc-gold-symbol";
 
-            card.append(image, name);
-        }
+        name.textContent = "Rare Clown";
 
-        return card;
+        card.append(symbol, name);
+
+    } else {
+        const image = document.createElement("img");
+
+        if (clown.image) image.src = clown.image;
+
+        image.alt = clown.name;
+        name.textContent = clown.name;
+
+        card.append(image, name);
     }
+
+    return card;
+}
 
 function formatClownName(element, name) {
     element.textContent = "";
@@ -932,7 +984,7 @@ window.clownCaseShop = {
         const stock = [];
 
         while (stock.length < 8) {
-            const clown = rollClown();
+            const clown = rollClown(true);
 
             // Exclude blue rarity.
             if (clown.tier === tiers[0]) continue;
