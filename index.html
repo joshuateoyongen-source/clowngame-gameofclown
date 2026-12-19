@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Clown Game - Game of Clown</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="analytics.css">
     <link rel="stylesheet" href="clown-factory.css">
     <link rel="manifest" href="./manifest.json">
 </head>
@@ -37,12 +38,30 @@
         <button id="clown-convention-button">Clown Convention</button>
         <button id="clown-run-button" type="button" title="A darker dive awaits">Clown Surviveal</button>
         <button id="clown-factory-button" type="button">Santa Clown's Factory</button>
+        <button id="analytics-button" type="button">Analytics</button>
+        <p id="analytics-lock-message" role="status" hidden></p>
         <button id="clown-case-button" type="button">
     Open a Clown Case
 </button>
     </section>
 
 
+
+    <section id="analytics-screen" class="game-container" hidden aria-labelledby="analytics-title">
+      <header class="ca-header">
+        <div><h1 id="analytics-title">Analytics</h1><p>Your clown identification and game performance.</p></div>
+        <button id="analytics-back" type="button">Back to Home</button>
+      </header>
+      <div class="ca-filter-bar">
+        <div id="analytics-filters" aria-label="Filter gamemodes"></div>
+        <label class="ca-period-label" for="analytics-period">Period
+          <select id="analytics-period"><option value="lifetime">Lifetime</option><option value="30">Last 30 days</option><option value="7">Last 7 days</option><option value="today">Today</option></select>
+        </label>
+      </div>
+      <nav id="analytics-tabs" role="tablist" aria-label="Analytics sections"></nav>
+      <p id="analytics-status" role="status"></p>
+      <div id="analytics-content"></div>
+    </section>
 
     <section id="play-mode-screen" class="game-container" hidden>
       <h1>Choose Your Game</h1><p>Learn the clownfish, or jump into Free Play.</p>
@@ -597,6 +616,7 @@
 
 
     <!-- Your game -->
+    <script src="analytics.js"></script>
     <script src="script.js"></script>
     <script src="clown-case.js"></script>
     <script src="clown-shop.js"></script>

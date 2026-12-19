@@ -77,6 +77,7 @@
     });
     $('cb-start').textContent = lesson.test ? 'Start Test' : 'Start Practice';
   }
+  let analyticsLessonSession, analyticsLessonStart, analyticsQuestionStart;
   function startQuiz() {
     const lesson = lessons[current-1];
     const available = lesson.species.filter(s => (photoMap.get(s) || []).length);
@@ -93,6 +94,8 @@
       const image = (fresh.length ? fresh : photos)[Math.floor(Math.random() * (fresh.length ? fresh.length : photos.length))];
       used.add(image); questions.push({species, image});
     }
+    analyticsLessonSession=window.clownAnalytics?.session(); analyticsLessonStart=performance.now();
+    window.clownAnalytics?.record("beginner","lessonStart",{session:analyticsLessonSession,level:current});
     questionIndex = 0; score = 0;
     $('cb-preview').hidden = true; $('cb-quiz').hidden = false; $('cb-results').hidden = true;
     const select = $('cb-answer'); select.replaceChildren();
@@ -101,7 +104,7 @@
     renderQuestion();
   }
   function renderQuestion() {
-    answered = false; const q = questions[questionIndex];
+    answered = false; const q = questions[questionIndex]; analyticsQuestionStart=performance.now();
     $('cb-counter').textContent = `Photo ${questionIndex+1} / ${questions.length} · Correct: ${score}`;
     $('cb-photo').src = q.image; $('cb-photo').alt = 'Identify this clownfish';
     $('cb-answer').value = ''; $('cb-answer').disabled = false;
@@ -112,6 +115,7 @@
     if (!answered) {
       const guess = $('cb-answer').value; if (!guess) return;
       answered = true; const q = questions[questionIndex];
+      window.clownAnalytics?.guess("beginner",q.species,guess,performance.now()-analyticsQuestionStart,analyticsLessonSession);
       if (guess === q.species) { score++; $('cb-feedback').textContent = `Correct! That's ${q.species}.`; }
       else $('cb-feedback').textContent = `Not quite. This is ${q.species}, not ${guess}. Compare its bands and colours with the lesson cards.`;
       $('cb-answer').disabled = true; $('cb-submit').textContent = questionIndex + 1 === questions.length ? 'See Results' : 'Next Photo';
@@ -125,6 +129,7 @@
     const lesson = lessons[current-1];
     const required = lesson.test ? lesson.test[1] : 0;
     const passed = !lesson.test || score >= required;
+    window.clownAnalytics?.record("beginner","lessonEnd",{session:analyticsLessonSession,level:current,passed,durationMs:performance.now()-analyticsLessonStart});
     if (passed) {
     window.clownShop?.completeLesson(current);
 }

@@ -525,6 +525,7 @@ if (resume && state.running && state.active) {
     // triggerfish is 12 metres away or closer.
     if (state.distance <= 12 && Math.random() < 0.7) {
 
+        analyticsRunEvent("jumpscare");
         sfx.jump.pause();
         sfx.jump.currentTime = 0;
 
@@ -849,7 +850,10 @@ anemoneMessage.style.animation = '';
   function changeCoins(amount){const before=state.coins;state.coins=Math.max(0,state.coins+amount);updateCoins();animateCoinChange(state.coins-before);}
   const coinSpendSound=new Audio('horrormusic/coinspend.mp3');coinSpendSound.preload='auto';
   function playCoinSpend(){coinSpendSound.pause();coinSpendSound.currentTime=0;coinSpendSound.play().catch(()=>{});}
-  function applyDamage(amount){
+  let analyticsRunId=null, analyticsRunStarted=0, analyticsDayStarted=0, analyticsLastGuess=null;
+  const analyticsRunEvent=(kind,data={})=>{if(analyticsRunId)window.clownAnalytics?.record("surviveal",kind,{...data,session:analyticsRunId,day:state.day,special:!!state.specialDay});};
+  function analyticsFinishRun(outcome){if(!analyticsRunId)return;analyticsRunEvent("runEnd",{outcome,durationMs:Math.max(0,Date.now()-analyticsRunStarted)});analyticsRunId=null;}
+  function applyDamage(amount, analyticsSource="Other damage"){
     if(state.specialDay)return 0;
     let damage=Math.max(0,Math.round(amount));
     if(hasItem('armour'))damage=Math.round(damage*.8);
@@ -858,7 +862,9 @@ anemoneMessage.style.animation = '';
       heal(damage);refreshItemEffects();
       return 0;
     }
+    const analyticsBefore=state.hp;
     state.hp=Math.max(0,state.hp-damage);
+    if(analyticsBefore>state.hp)analyticsRunEvent("damage",{amount:analyticsBefore-state.hp,source:analyticsSource});
     setHp(state.hp);
     return damage;
   }
@@ -882,6 +888,7 @@ anemoneMessage.style.animation = '';
     state.hp=Math.min(MAX_HP,state.hp+Math.max(0,Math.round(amount)));
     setHp(state.hp);
     animateHealing(state.hp-before);
+    if(state.hp>before)analyticsRunEvent("heal",{amount:state.hp-before});
   }
   // Equipment pushes the triggerfish away each day for as long as it stays in inventory.
   // These bonuses stack, and discarding equipment removes the bonus immediately.
@@ -1036,7 +1043,7 @@ case 'anemonesupport':
       case 'algae':heal(200);break;
       case 'pellets':heal(200);break;
       case 'pill':heal(MAX_HP);break;
-      case 'food':if(Math.random()<0.5)heal(800);else applyDamage(400);break;
+      case 'food':if(Math.random()<0.5)heal(800);else applyDamage(400,"Food");break;
       case 'slot':state.extraSlots=Math.min(2,state.extraSlots+1);state.extraSlotsBought++;break;
       case 'beets':MAX_HP+=600;setHp(state.hp);break;
       case 'strawberry':heal(Math.round(MAX_HP*.5));break;
@@ -1060,7 +1067,9 @@ case 'anemonesupport':
     if(state.maxHpPenalty!==penalty){
       MAX_HP+=state.maxHpPenalty-penalty;
       state.maxHpPenalty=penalty;
+      const analyticsBefore=state.hp;
       state.hp=Math.min(state.hp,MAX_HP);
+      if(analyticsBefore>state.hp)analyticsRunEvent("damage",{amount:analyticsBefore-state.hp,source:"Maximum HP penalty"});
       setHp(state.hp);
     }
     syncOwnedDistanceBonus();
@@ -1200,6 +1209,7 @@ desc.textContent = item.desc || '';
         buy.disabled=true;
         const price=itemPrice(item);
         changeCoins(-price);
+        analyticsRunEvent("purchase",{item:item.name,price});
         playCoinSpend();
         if(!item.immediate){state.inventory.push(item.id);state.owned.add(item.id);}
         applyItem(item);
@@ -1316,6 +1326,7 @@ desc.textContent = item.desc || '';
   async function startSpecialDay(){
     if(!state.running||state.specialDay||state.specialUsedDay===state.day)return;
     state.specialUsedDay=state.day;state.specialDay=true;
+    analyticsRunEvent("specialStart");
     const generation=++specialGeneration;
     state.active=false;cancelAnimationFrame(state.raf);stopAnemoneRefuge(false);
     stopAudio();hideFamilyHint();setGameHudVisible(false);
@@ -1694,6 +1705,7 @@ state.nextFrameTime += frameInterval;
       state.decoyDistractedUntil=0;
       state.inventory=state.inventory.filter(id=>id!=='decoy');
       refreshItemEffects();
+      analyticsRunEvent("jumpscare");
       play(sfx.jump);
     }
     const decoySpeed=state.decoyDistractedUntil?0.15:state.decoySlowForDay?0.75:1;
@@ -1787,6 +1799,7 @@ if (Math.abs(ui.music.volume - targetVolume) >= 0.005) {
     ui.music.volume = targetVolume;
 }
     if (state.distance<=0) {
+      analyticsRunEvent("encounter");
       if(state.specialDay){endRun('caught');return;}
       if(hasItem('hushmoney')&&!state.hushUsedToday&&state.coins>=10+5*state.hushUses){
         changeCoins(-(10+5*state.hushUses));state.hushUses++;state.hushUsedToday=true;
@@ -1804,8 +1817,10 @@ if (Math.abs(ui.music.volume - targetVolume) >= 0.005) {
         state.distance=35;
         // Below 50 HP: no damage. Between 50 and 99: set to 50.
         // At 100 HP or above: set to 100.
+        const analyticsBefore=state.hp;
         if(state.hp>=100)state.hp=100;
         else if(state.hp>=50)state.hp=50;
+        if(analyticsBefore>state.hp)analyticsRunEvent("damage",{amount:analyticsBefore-state.hp,source:"Protective vest"});
         setHp(state.hp);
         ui.distance.textContent='35 m away';
       }
@@ -1925,7 +1940,8 @@ await startDay();
     ],{duration:2800,fill:'forwards',easing:'ease-in-out'});
     await finalePause(2850);if(!finaleAlive(generation))return;
     const victory=finaleText('You Escaped');
-    window.clownShop?.earn(200);
+    if(window.clownShop?.earn(200))analyticsRunEvent("escapeReward",{amount:200});
+    analyticsFinishRun("escape");
     const health=finaleText(`with ${Math.ceil(state.hp)}HP left`);
     health.style.top='57%';health.style.fontSize='clamp(22px,3.5vw,42px)';
     await finalePause(100);victory.style.opacity='1';health.style.opacity='1';
@@ -1945,6 +1961,7 @@ await startDay();
   .classList.remove('cr-first-day-fade');
     ui.curtain.classList.remove('cr-black');
     if (!state.running || !available.length) return;
+    if(!state.specialDay)analyticsRunEvent("dayReached");
     hideFamilyHint();
     fadeEndOfDayMusic(0, 900);
     state.active=false; cancelAnimationFrame(state.raf);
@@ -1956,7 +1973,7 @@ ui.world.classList.remove('cr-reef-visible');
     state.kazooUsed=false;
     state.spearClicks=0;state.spearLastClick=0;
     state.vestUsedToday=false;state.hushUsedToday=false;
-    if(hasItem('skunkspray')&&Math.random()<.75)applyDamage(20);
+    if(hasItem('skunkspray')&&Math.random()<.75)applyDamage(20,"Skunk spray");
     if(state.hp<=0){endRun('health');return;}
     state.decoyCheckedDay=false;state.decoyDistractedUntil=0;state.decoySlowForDay=false;
     if(hasItem('csgloves') && state.coins>0){changeCoins(-1);state.csGlovesDistance++;}
@@ -2045,6 +2062,7 @@ requestAnimationFrame(() => {
 });
 
 state.active = true;
+analyticsDayStarted=performance.now();analyticsLastGuess=null;
 updateReturnButton();updateLantern();
 // Reveal Family Tree only once the reef is fully in view.
 familyHintTimer=setTimeout(()=>{
@@ -2105,14 +2123,15 @@ state.raf = requestAnimationFrame(tick);
     const special=!!state.specialDay;
     // The orb doubles damage from incorrect guesses at its two remembered species.
     if(guess!==null&&guess!==state.species&&hasItem('orb')&&['chrysopterus','maohiensis'].some(x=>state.species.toLowerCase().includes(x)))damage*=2;
-    damage=applyDamage(damage);
+    damage=applyDamage(damage,forcedDamage!==null?"Pepper spray":guess===state.species?"Correct guess":"Incorrect guess");
     // End-of-day passive effects apply once per completed day.
     const actualHealthLost = before - state.hp;
     if(!special){
     if(hasItem('detector')&&Math.random()<.5)changeCoins(1);
     if(state.hp>0&&hasItem('mints')&&Math.random()<.5)heal(65);
     }
-    if(special){state.hp=2000;MAX_HP=Math.max(MAX_HP,2000);setHp(state.hp);}
+    if(special){state.hp=2000;MAX_HP=Math.max(MAX_HP,2000);setHp(state.hp);analyticsRunEvent("heal",{amount:Math.max(0,2000-before)});analyticsRunEvent("specialSurvived");}
+    else if(state.hp>0)analyticsRunEvent("daySurvived");
 const wasCorrect = guess !== null && guess === state.species;
     if(!special)state.history.push({day:state.day,answer:state.species,guess,correct: wasCorrect,healthLost: actualHealthLost,clues:[...state.clues]});
     ui.music.pause();
@@ -2179,13 +2198,19 @@ if (!state.running) return;
     if (!state.active || Date.now()<state.guessLockUntil) return;
 
     const guess=ui.guess.value;
+    // Suppress accidental same-answer double submissions within 250ms in analytics only.
+    const analyticsNow=performance.now();
+    if(guess&&(!analyticsLastGuess||analyticsLastGuess.guess!==guess||analyticsNow-analyticsLastGuess.at>=250)){
+      window.clownAnalytics?.guess("surviveal",state.species,guess,analyticsNow-analyticsDayStarted,analyticsRunId);
+      analyticsLastGuess={guess,at:analyticsNow};
+    }
 
     if ((state.specialDay && guess!==state.species) || !similarEnough(guess,state.species)) {
         const safe=anemoneActive();
         const lockout=safe?2000:(hasItem('shield')?0:6000);
         state.guessLockUntil=Date.now()+lockout;
         if(lockout)ui.submit.disabled=true;
-        if(!safe&&!hasItem('shield'))play(sfx.awful);
+        if(!safe&&!hasItem('shield')){analyticsRunEvent("jumpscare");play(sfx.awful);}
         if(hasItem('kazoo')&&!state.kazooUsed){
           state.kazooUsed=true;state.distanceBonus+=20;state.distance+=20;
           ui.distance.textContent=`${Math.ceil(state.distance)} m away`;
@@ -2276,6 +2301,8 @@ record.clues.forEach(clue => {
 clearTimeout(shadowHideTimer);
     if (!state.running) return;
     if(reason==='health'&&!state.specialDay&&state.specialUsedDay!==state.day){startSpecialDay();return;}
+    if(reason==='caught')analyticsRunEvent("jumpscare");
+    analyticsFinishRun(reason);
     if(state.specialDay){specialAppearance(false);state.specialDay=false;evilLaughSounds.forEach(a=>{a.pause();a.currentTime=0;});}
     state.active = false;
 cancelAnimationFrame(state.raf);
@@ -2471,9 +2498,11 @@ introMusic.currentTime = 0;
 introMusic.volume = 0;
     cancelDeathTransition();
     if (!available.length) { alert('No matching clownfish species were found in the game database.'); return; }
+    analyticsFinishRun("abandon"); analyticsRunId=window.clownAnalytics?.session(); analyticsRunStarted=Date.now();
     window.clownSurvivealAudioOnly = true;
     window.clownRunNormalMusic?.fadeOut();
     MAX_HP=BASE_MAX_HP;stopAudio(); state.running=true; state.active=false; state.day=1; state.hp=MAX_HP; state.history=[]; //can change state.day=1 to any day to playtest
+    analyticsRunEvent("runStart");
     state.coins=1;state.inventory=[];state.owned=new Set();state.anemoneFoodBought=false;state.hushUses=0;state.hushUsedToday=false;state.giftDistanceBonus=0;state.anemoneExtraDuration=0;state.nextMerchantDay=randomInt(2,3);
 
     state.spearClicks=0;state.spearLastClick=0;
@@ -2489,6 +2518,7 @@ playSurvivealIntro(generation).then(completed => {
 });
   }
   function exitRun() {
+    analyticsFinishRun("abandon");
     resetSpecial();ui.screen.classList.remove('cr-special-result');
     stopForebodingMusic();
     ++finaleGeneration;finaleScene.hidden=true;finaleScene.replaceChildren();finaleScene.style.opacity='1';

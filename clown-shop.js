@@ -562,6 +562,8 @@ renderClowns();
 
             if (!earn(10)) {
                 data.completedLessons.pop();
+            } else {
+                window.clownAnalytics?.record("beginner","lessonReward",{level,amount:10});
             }
         }
     };

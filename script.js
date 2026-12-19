@@ -2463,6 +2463,10 @@ const fish = [
         species: "Clarkii"
     },
     {
+        image: "images/clarkii95.JPG",
+        species: "Clarkii"
+    },
+    {
         image: "images/ef1.JPG",
         species: "Ephippium"
     },
@@ -3516,6 +3520,10 @@ const fish = [
     },
     {
         image: "images/laticlav34.jpg",
+        species: "Laticlavius"
+    },
+    {
+        image: "images/laticlav35.jpg",
         species: "Laticlavius"
     },
     {
@@ -6331,10 +6339,6 @@ const fish = [
         species: "Sebae"
     },
     {
-        image: "images/sebae3.JPG",
-        species: "Sebae"
-    },
-    {
         image: "images/sebae4.webp",
         species: "Sebae"
     },
@@ -6556,10 +6560,6 @@ const fish = [
     },
     {
         image: "images/sebae60.jpg",
-        species: "Sebae"
-    },
-    {
-        image: "images/sebae61.jpg",
         species: "Sebae"
     },
     {
@@ -6899,6 +6899,7 @@ const fish = [
         species: "Tricinctus"
     }
 ];
+
 
 
 
@@ -8153,7 +8154,9 @@ species.forEach(speciesName => {
 // LOAD RANDOM FISH
 // ==========================================
 
+let analyticsFreeSession, analyticsFreeStart;
 function loadRandomFish() {
+    analyticsFreeStart = performance.now();
 
     answered = false;
 
@@ -8206,6 +8209,7 @@ fishImage.style.opacity = "0";
 
 
    newImage.onload = function() {
+    analyticsFreeStart=performance.now();
     // Clown Hazelnut simulates a low-quality camera by reducing the image
     // to a tiny resolution before displaying it enlarged.
     if (hazelnutMode) {
@@ -8319,6 +8323,7 @@ function checkAnswer() {
 
     // A valid guess has been submitted
     answered = true;
+    if(!gameScreen.hidden)window.clownAnalytics?.guess("free", currentFish.species, selectedAnswer, performance.now()-analyticsFreeStart, analyticsFreeSession);
     speciesSelect.disabled = true;
     submitButton.disabled = true;
 
@@ -8967,6 +8972,8 @@ document.addEventListener("keydown", function(event) {
     }
 
     if (event.code === "Space") {
+        // Free Play input must not submit hidden answers or intercept Analytics controls.
+        if (gameScreen.hidden) return;
         if (document.getElementById("point-party-screen") && !document.getElementById("point-party-screen").hidden) return;
         event.preventDefault();
         if (duelActive) return;
@@ -9127,7 +9134,7 @@ nextWheelFrame += interval;
     }
 
     // Triangle = Guess / Next
-    if (triangle && !window.g29Buttons.triangle) {
+    if (triangle && !window.g29Buttons.triangle && (window.duelActive || !gameScreen.hidden)) {
         if (window.duelActive && window.submitDuelGuess) {
             window.submitDuelGuess();
         } else if (!answered) {
@@ -9252,6 +9259,8 @@ document.getElementById("start-game-button").onclick = function () {
 
 
     // Reset game
+    analyticsFreeSession = window.clownAnalytics?.session();
+    window.clownAnalytics?.record("free","gameStart",{session:analyticsFreeSession});
     score = 0;
     questionNumber = 1;
     streak = 0;
@@ -10445,7 +10454,10 @@ async function fadeInMusicAfterPartyDuels() {
     }
 }
 
+let analyticsDuelSession;
 function startDuel(mode) {
+    analyticsDuelSession=window.clownAnalytics?.session();
+    window.clownAnalytics?.record("cluny","duelStart",{session:analyticsDuelSession,variant:mode,opponent:selectedClunyBot?.name});
     duelEnding = false;
     clearTimeout(duelBotSpeechTimer);
     clearTimeout(duelBotSpeechSwapTimer);
@@ -10847,6 +10859,7 @@ function submitDuelGuess() {
     duelPlayerAnswered = true;
     duelPlayerTime = (performance.now() - duelStartTime) / 1000;
     duelPlayerCorrect = selectedSpecies === duelCurrentFish.species;
+    window.clownAnalytics?.guess("cluny",duelCurrentFish.species,selectedSpecies,duelPlayerTime*1000,analyticsDuelSession);
 
     // Lock the controls after submission.
     duelSpeciesSelect.disabled = true;
@@ -10924,6 +10937,7 @@ window.submitDuelGuess = function () {
     duelPlayerAnswered = true;
     duelPlayerTime = (performance.now() - duelStartTime) / 1000;
     duelPlayerCorrect = selectedSpecies === duelCurrentFish.species;
+    window.clownAnalytics?.guess("cluny",duelCurrentFish.species,selectedSpecies,duelPlayerTime*1000,analyticsDuelSession);
 
     duelSpeciesSelect.disabled = true;
     duelSubmitButton.disabled = true;
@@ -11050,6 +11064,7 @@ function resolveDuelRound(timedOut=false) {
     updateDuelHealth(true);
     if(duelPlayerHP<=0||duelBotHP<=0) {
         const won=duelBotHP<=0&&duelPlayerHP>0; duelRoundMessage.textContent=won?"WINNER!":"LOSER...";
+        window.clownAnalytics?.record("cluny","duelEnd",{session:analyticsDuelSession,outcome:won?"win":"loss",opponent:selectedClunyBot?.name,variant:duelMode});
         duelReveal.textContent = `${won ? "WINNER!" : "LOSER..."} The Clown was: ${duelCurrentFish.species}`;
         showClunyBotSpeech(won ? "botLoses" : "botWins");
         setTimeout(endDuelAndReturnHome, 4300); return;
@@ -12146,6 +12161,9 @@ renderClunyBots(); populateDuelSpecies(); updateDuelHealth();
             return;
         }
 
+        const analyticsRoundId = `convention:${activePartyCode}:${activeUserUid}:${state.startedAt}:${state.roundNumber}`;
+        const analyticsPartySession = analyticsConventionSession(party);
+        const analyticsActual = fish.find(entry=>entry.image===state.image)?.species;
         pointPartySubmissionPending = true;
         pointPartySelect.disabled = true;
         pointPartySubmit.disabled = true;
@@ -12165,6 +12183,7 @@ renderClunyBots(); populateDuelSpecies(); updateDuelHealth();
                 elapsedMs,
                 submittedAt: pointPartyNow()
             });
+            window.clownAnalytics?.guess(party.mode==="triggerfishChase"?"chase":"point",analyticsActual,selectedSpecies,elapsedMs,analyticsPartySession,analyticsRoundId);
             clearTimeout(submissionWatchdog);
             if (!submissionWatchdogExpired && currentPartyData?.gameState?.phase === "round" && Number(currentPartyData?.gameState?.roundNumber) === Number(state.roundNumber)) {
                 pointPartyStatus.textContent = "Guess locked in! Waiting for the other players…";
@@ -12458,11 +12477,26 @@ renderClunyBots(); populateDuelSpecies(); updateDuelHealth();
             }
         }
     }
+    // Only local player's confirmed submissions are recorded. Round ID deduplicates retries.
+    let analyticsConventionKey=null, analyticsConventionId=null, analyticsConventionRound=0, analyticsConventionFirstRound=null;
+    function analyticsConventionSession(party){
+        const state=party?.gameState||{}, key=activePartyCode+":"+party?.mode;
+        const round=Number(state.roundNumber)||0;
+        const firstRound=round===1?Number(state.startedAt):null;
+        if(key!==analyticsConventionKey || round<analyticsConventionRound || !analyticsConventionId || (firstRound!==null && analyticsConventionFirstRound!==null && firstRound!==analyticsConventionFirstRound)){
+            analyticsConventionKey=key; analyticsConventionId=window.clownAnalytics?.session(); analyticsConventionFirstRound=null;
+        }
+        analyticsConventionRound=round; if(firstRound!==null)analyticsConventionFirstRound=firstRound;
+        return analyticsConventionId;
+    }
     async function pdSubmitGuess(){
         if(!activePartyCode||!activeUserUid||pdSubmitPending||pd.select.disabled)return;
         const party=currentPartyData, state=party?.gameState||{}; if(!party||party.mode!=="duels"||state.phase!=="round")return;
         const chosen=pd.select.value; if(!chosen){pd.status.textContent="Choose a species first.";return;}
         const elapsedMs=Math.max(0,Math.min(30000,pointPartyNow()-Number(state.startedAt)));
+        const analyticsRoundId=`convention:${activePartyCode}:${activeUserUid}:${state.startedAt}:${state.roundNumber}`;
+        const analyticsPartySession=analyticsConventionSession(party);
+        const analyticsActual=fish.find(entry=>entry.image===state.image)?.species;
         pdSubmitPending=true; pd.select.disabled=true; pd.submit.disabled=true; pd.status.textContent="Guess locked in — waiting for your opponent…";
         try {
     await window.clownFirebase.database
@@ -12472,6 +12506,7 @@ renderClunyBots(); populateDuelSpecies(); updateDuelHealth();
             elapsedMs,
             submittedAt: pointPartyNow()
         });
+    window.clownAnalytics?.guess("partyduel",analyticsActual,chosen,elapsedMs,analyticsPartySession,analyticsRoundId);
 }
         catch(error){pdSubmitPending=false;pd.select.disabled=false;pd.submit.disabled=false;pd.status.textContent=`Could not submit guess: ${error.message||error}`;}
     }
@@ -12512,6 +12547,7 @@ if (
             return;
         }
         if(state.phase==="round"){
+            if(Number(state.roundNumber)===1 && activePartyCode && activeUserUid)window.clownAnalytics?.record("partyduel","duelStart",{session:analyticsConventionSession(party),variant:"Party Duels"},`partyduel-start:${activePartyCode}:${activeUserUid}:${state.startedAt}`);
             startPartyDuelsMusic();
             showConventionScreen(partyDuelsScreen);
             const roundGuesses = party.guesses?.[state.roundNumber] || {};
@@ -12552,7 +12588,9 @@ Object.keys(roundGuesses).forEach(uid => {
         if(state.phase==="finished"||party.status==="finished"){
             stopPartyDuelsMusic();
             pdStopVisualTimers();showConventionScreen(partyDuelsScreen);pdRenderHealth(party);
-            const winner=state.winner;pd.round.textContent="Duel finished";pd.status.textContent=winner?`${pdName(winner,party)} wins the No Move duel!`:"The duel has ended.";
+            const winner=state.winner;
+            if(winner && activeUserUid && pdPlayers(party).includes(activeUserUid))window.clownAnalytics?.record("partyduel","duelEnd",{session:analyticsConventionSession(party),outcome:winner===activeUserUid?"win":"loss",variant:"Party Duels"},`partyduel-result:${activePartyCode}:${activeUserUid}:${state.startedAt}:${state.roundNumber}`);
+            pd.round.textContent="Duel finished";pd.status.textContent=winner?`${pdName(winner,party)} wins the No Move duel!`:"The duel has ended.";
             pd.reveal.textContent=`Final answer: ${state.answer||"—"}`;pd.select.disabled=true;pd.submit.disabled=true;
         }
     }

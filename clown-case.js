@@ -441,6 +441,12 @@ const value =
     isCrabTrak: isCrabTrak
 };
 
+window.clownAnalytics?.record("case","caseReward",{
+    name:currentReward.name,value:currentReward.value,crabtrak:isCrabTrak,
+    tier:clown.isRandom?"Random":["Blue","Purple","Pink","Red","Gold"][tiers.indexOf(clown.tier)],
+    rewardTier:["Blue","Purple","Pink","Red","Gold"][tiers.indexOf(clown.tier)],
+    caseType:currentCaseType
+});
 rewardSaved = false;
 
 $("cc-save").hidden = false;
@@ -468,6 +474,7 @@ if (window.clownSettings?.autoSaveCases) {
         return false;
     }
 
+    window.clownAnalytics?.record("case","caseCash",{amount:currentReward.value,source:"case reward"});
     currentReward = null;
     rewardSaved = true;
 
@@ -864,7 +871,7 @@ function sellSelectedClown() {
     collection = updatedCollection;
 selectedCollectionClown = null;
 
-window.clownShop.earn(saleValue);
+if(window.clownShop.earn(saleValue))window.clownAnalytics?.record("case","caseCash",{amount:saleValue,source:"collection sale"});
 
 closeSellConfirmation();
 closeCollectionDetail();
