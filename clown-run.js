@@ -220,6 +220,7 @@ function fadeMusicbox(targetVolume, duration = 1500) {
 
     if (targetVolume > 0) {
     musicbox.muted = false;
+    musicbox.loop = true;
 
     musicbox.play().catch(error => {
         console.warn("Music box playback failed:", error);
@@ -694,15 +695,10 @@ anemoneMessage.style.animation = '';
 }
 
 #clown-run-screen.cr-health-death #cr-death > p,
-#clown-run-screen.cr-health-death #cr-history,
+#clown-run-screen.cr-health-death #cr-run-map,
 #clown-run-screen.cr-health-death #cr-restart,
 #clown-run-screen.cr-health-death #cr-death-exit {
     animation: cr-health-death-appear 1.5s ease-out 1s both;
-}
-
-#clown-run-screen.cr-health-death #cr-death-species,
-#clown-run-screen.cr-health-death #cr-death-gallery {
-    display: none !important;
 }
 
 @keyframes cr-health-death-appear {
@@ -1441,6 +1437,27 @@ async function fadeFromBlack() {
     return [...groups].filter(([,imgs]) => imgs.length).map(([name,imgs])=>({name,imgs}));
   }
   const available = allSpecies();
+  // Separate display history, so the existing survival counts and analytics are unchanged.
+  let mapEncounters=[];
+  function recordMapEncounter(guess){
+    if(!state.species)return;
+    mapEncounters.push({day:state.day,special:!!state.specialDay,answer:state.species,
+      guess:guess===null||guess==='No guess'?null:guess,image:state.clues[0]?.img});
+  }
+  function renderRunMap() {
+    try {
+        window.clownSurvivealMap.render(
+            $('cr-run-map'),
+            mapEncounters,
+            available
+        );
+    } catch (error) {
+        console.error(
+            'Failed to render Surviveal results map:',
+            error
+        );
+    }
+}
   function pickWeightedSpecies() {
 
     const clarkiiGroup = [
@@ -1945,14 +1962,17 @@ await startDay();
     const health=finaleText(`with ${Math.ceil(state.hp)}HP left`);
     health.style.top='57%';health.style.fontSize='clamp(22px,3.5vw,42px)';
     await finalePause(100);victory.style.opacity='1';health.style.opacity='1';
-    const home=document.createElement('button');home.type='button';home.className='cr-finale-home';
-    home.textContent='Return to Home Screen';finaleScene.append(home);
-    home.addEventListener('click',async()=>{
-      home.disabled=true;finaleScene.style.transition='opacity 850ms ease';finaleScene.style.opacity='0';
-      await finalePause(850);if(!finaleAlive(generation))return;
-      exitRun();finaleScene.hidden=true;finaleScene.replaceChildren();
-      finaleScene.style.transition='';finaleScene.style.opacity='1';
-    },{once:true});
+    await finalePause(2600);if(!finaleAlive(generation))return;
+    finaleScene.hidden=true;finaleScene.replaceChildren();
+    state.running=false;
+    ui.screen.classList.remove('cr-health-death');
+    deathReason.hidden=true;
+    $('cr-death-heading').textContent='You Escaped';
+    $('cr-days-survived').textContent=String(state.day);
+    ui.deathExit.textContent='Return to Home Screen';
+    renderRunMap();
+    setOverlay('death');
+    await fadeFromBlack();
   }
   async function startDay() {
     stopAnemoneRefuge(false);returnButton.hidden=true;
@@ -2133,6 +2153,7 @@ state.raf = requestAnimationFrame(tick);
     if(special){state.hp=2000;MAX_HP=Math.max(MAX_HP,2000);setHp(state.hp);analyticsRunEvent("heal",{amount:Math.max(0,2000-before)});analyticsRunEvent("specialSurvived");}
     else if(state.hp>0)analyticsRunEvent("daySurvived");
 const wasCorrect = guess !== null && guess === state.species;
+    recordMapEncounter(guess);
     if(!special)state.history.push({day:state.day,answer:state.species,guess,correct: wasCorrect,healthLost: actualHealthLost,clues:[...state.clues]});
     ui.music.pause();
     ui.music.currentTime = 0;
@@ -2267,24 +2288,6 @@ function fadeEndOfDayMusic(targetVolume, duration = 1200) {
     endOfDayFade = requestAnimationFrame(update);
 }
 
-  function deathGallery(record) {
-    const gallery=$('cr-death-gallery'); gallery.replaceChildren();
-    if (!record) return;
-    $('cr-death-species').textContent=`It was ${record.answer}.`;
-    const seenImages = new Set();
-
-record.clues.forEach(clue => {
-  if (seenImages.has(clue.img)) return;
-
-  seenImages.add(clue.img);
-
-  const img = document.createElement('img');
-  img.src = clue.img;
-  img.alt = `Clue for ${record.answer}`;
-  img.loading = 'lazy';
-  gallery.appendChild(img);
-});
-  }
   let deathTransitionTimer = null;
   let deathRevealTimer = null;
   function cancelDeathTransition() {
@@ -2301,7 +2304,10 @@ record.clues.forEach(clue => {
 clearTimeout(shadowHideTimer);
     if (!state.running) return;
     if(reason==='health'&&!state.specialDay&&state.specialUsedDay!==state.day){startSpecialDay();return;}
-    if(reason==='caught')analyticsRunEvent("jumpscare");
+    if(reason==='caught'){
+      recordMapEncounter(null);
+      analyticsRunEvent("jumpscare");
+    }
     analyticsFinishRun(reason);
     if(state.specialDay){specialAppearance(false);state.specialDay=false;evilLaughSounds.forEach(a=>{a.pause();a.currentTime=0;});}
     state.active = false;
@@ -2393,57 +2399,7 @@ ui.music.pause();
     
     
     
-    const history=$('cr-history'); history.replaceChildren();
-    state.history.forEach(entry=>{
-          const resultIndicator = entry.guess == null
-    ? ''
-    : entry.correct
-        ? '<span class="cr-summary-correct">✔</span>'
-        : '<span class="cr-summary-wrong">✖</span>';
-
-    const li = document.createElement('li');
-
-li.textContent = `Day ${entry.day}: ${entry.answer}`;
-
-// Only show a result if the player made a guess
-if (entry.guess != null) {
-
-    li.textContent += ` — Your guess: ${entry.guess} `;
-
-    // Green tick or red cross
-    const indicator = document.createElement('span');
-
-    const correct = entry.correct ??
-        (entry.guess === entry.answer);
-
-    indicator.textContent = correct ? ' ✔ ' : ' ✖ ';
-    indicator.className = correct
-        ? 'cr-summary-correct'
-        : 'cr-summary-wrong';
-
-    li.appendChild(indicator);
-
-    // Health lost that day
-    const damage = document.createElement('span');
-    damage.className = 'cr-summary-damage';
-    damage.textContent = ` −${entry.healthLost ?? 0} HP`;
-
-    li.appendChild(damage);
-
-} else {
-    li.textContent += ' — Caught before guessing';
-}
-
-history.appendChild(li);
-    });
-    if (reason === 'health') {
-    // Do not reveal the most recent clown.
-    $('cr-death-species').textContent = '';
-    $('cr-death-gallery').replaceChildren();
-} else {
-    // Keep the normal triggerfish death summary.
-    deathGallery(state.history.at(-1));
-}
+    renderRunMap();
     if (reason === 'caught') {
       // Show the jumpscare first, then a completely black screen for three seconds.
       deathTransitionTimer = setTimeout(() => {
@@ -2472,12 +2428,20 @@ fadeMusicbox(0.28, 2000);
         ui.death.classList.remove('cr-death-fade');
         void ui.death.offsetWidth;
 
+        // Start the looping music box.
+        musicbox.currentTime = 0;
+        musicbox.volume = 0;
+        fadeMusicbox(0.28, 2000);
+
         await fadeFromBlack();
     });
 }
   }
   
   function startRun() {
+    mapEncounters=[];
+    window.clownSurvivealMap.clear($('cr-run-map'));
+    ui.deathExit.textContent='Back to Home';
     resetSpecial();ui.screen.classList.remove('cr-special-result');
     ++finaleGeneration;finaleScene.hidden=true;finaleScene.replaceChildren();finaleScene.style.opacity='1';
     if (typeof jumpAudioContext !== 'undefined') {
@@ -2518,6 +2482,7 @@ playSurvivealIntro(generation).then(completed => {
 });
   }
   function exitRun() {
+    window.clownSurvivealMap.clear($('cr-run-map'));
     analyticsFinishRun("abandon");
     resetSpecial();ui.screen.classList.remove('cr-special-result');
     stopForebodingMusic();

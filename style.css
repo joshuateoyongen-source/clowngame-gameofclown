@@ -613,11 +613,6 @@ body.clown-run-active #background-fish-container { display:none; }
 @keyframes crDamage { 0% {opacity:0;transform:translateY(-12px)} 45%{opacity:1;transform:translateY(5px)} 100%{transform:translateY(0)} }
 #cr-death { width:100%; max-height:100%; overflow:auto; }
 #cr-death h1 { font:800 clamp(30px,6vw,65px) Georgia,serif; color:#c52b3b; }
-#cr-history { max-width:650px; margin:14px auto; text-align:left; max-height:150px; overflow:auto; color:#d0cbca; }
-#cr-history li { margin:6px 0; }
-#cr-death-species { color:#eee; font:700 28px Georgia,serif; }
-#cr-death-gallery { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:15px auto; }
-#cr-death-gallery img { width:clamp(100px,18%,170px); height:115px; object-fit:cover; border:1px solid #595e63; }
 #cr-jumpscare { position:fixed; inset:0; z-index:99999; background:#000; display:grid; place-items:center; animation:crJump .16s steps(2) infinite; }
 #cr-jumpscare img {
   max-width:92vw; max-height:92vh; object-fit:contain;
@@ -2008,3 +2003,192 @@ body.clown-custom-background #background-fish-container {
 #clown-run-screen.cr-special-result #cr-result h2 {color:#ff2638;letter-spacing:normal;}
 #clown-run-screen.cr-special-result #cr-damage {color:#fff;order:-1;padding:0 0 12px;}
 #clown-run-screen.cr-special-result .cr-result-health {display:flex;flex-direction:column;}
+
+/* Clown Surviveal — end-of-run map */
+#cr-death {box-sizing:border-box;padding:0 4px 14px;text-align:center;}
+#cr-death-heading {margin:8px 0 4px;}
+#cr-death > p {margin:6px 0 12px;}
+#cr-run-map {width:100%;max-width:1080px;margin:12px auto 18px;text-align:left;font:14px system-ui,sans-serif;}
+.cr-map-toolbar {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
+.cr-map-label {display:flex;align-items:center;gap:8px;min-width:0;}
+.cr-map-select {max-width:min(65vw,340px);padding:8px 12px;background:#181e24;color:#eee;border:1px solid #657079;border-radius:6px;font:inherit;}
+.cr-map-controls {display:flex;gap:5px;}
+#clown-run-screen .cr-map-control {padding:7px 13px;min-height:36px;}
+.cr-map-viewport {position:relative;width:100%;height:clamp(260px,48vh,570px);overflow:hidden;border:1px solid #53616a;border-radius:10px;background:#070b10;touch-action:none;cursor:grab;box-sizing:border-box;user-select:none;}
+.cr-map-viewport.cr-map-dragging {cursor:grabbing;}
+.cr-map-plane {position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;}
+.cr-map-background {position:absolute;left:0;top:0;width:1129px;height:675px;max-width:none;object-fit:fill;filter:brightness(.78);}
+.cr-map-extension {position:absolute;top:0;height:675px;background:#05090e;border-left:1px dashed #6d7986;box-sizing:border-box;}
+.cr-map-extension span {display:block;white-space:pre-line;text-align:center;margin:18px 5px;color:#aebac3;font-size:17px;line-height:1.5;}
+.cr-map-layers {position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+.cr-map-line {
+    position: absolute;
+    transform-origin: 0 50%;
+
+    height: 2px;
+    border: none;
+
+    background: repeating-linear-gradient(
+        to right,
+        #db4757 0px,
+        #db4757 8px,
+        transparent 8px,
+        transparent 14px
+    );
+
+    pointer-events: none;
+    opacity: .9;
+    z-index: 1;
+}
+.cr-map-line.correct {border-color:#4be89b;}
+#clown-run-screen .cr-map-marker {position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);width:38px;height:38px;padding:0;margin:0;border-radius:50%;border:2px solid #f2f2f2;background:#151b21;color:#fff;overflow:visible;box-sizing:border-box;box-shadow:0 2px 7px #000c;pointer-events:auto;cursor:pointer;z-index:3;}
+#clown-run-screen .cr-map-marker.cr-map-guess {width:25px;height:25px;border:2px solid #f5b866;z-index:2;}
+#clown-run-screen .cr-map-marker.cr-map-correct {border-color:#51e79a;}
+#clown-run-screen .cr-map-marker.cr-map-missed {width:52px;height:52px;border:3px solid #ff3447;box-shadow:0 0 7px #ff3048,0 0 18px 5px #ff304866;z-index:4;}
+.cr-map-marker-img {position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;pointer-events:none;}
+.cr-map-marker-fallback {color:#fff;font:700 10px system-ui,sans-serif;}
+.cr-map-day-badge {position:absolute;right:-6px;top:-6px;min-width:18px;height:18px;padding:1px 2px;box-sizing:border-box;display:grid;place-items:center;border:1px solid #bbc2c8;border-radius:10px;background:#10161c;color:#fff;font:700 10px system-ui,sans-serif;pointer-events:none;}
+.cr-map-legend {display:flex;flex-wrap:wrap;gap:8px 14px;margin:10px 0;color:#cbd0d4;font-size:12px;}
+.cr-map-legend-item {display:flex;gap:5px;align-items:center;}
+.cr-map-key {display:inline-block;border:2px solid #fff;border-radius:50%;width:13px;height:13px;box-sizing:border-box;}
+.cr-map-key-guess {width:9px;height:9px;border-color:#f5b866;}
+.cr-map-key-correct,.cr-map-key-wrong {width:18px;height:0;border:0;border-top:2px dotted #51e79a;border-radius:0;}
+.cr-map-key-wrong {border-color:#db4757;}
+.cr-map-key-missed {border-color:#ff3447;box-shadow:0 0 6px #ff3447;}
+.cr-map-detail {display:flex;align-items:center;flex-wrap:wrap;gap:7px 16px;min-height:36px;box-sizing:border-box;padding:9px 12px;border:1px solid #34424c;border-radius:6px;background:#10161b;color:#dbe0e4;}
+.cr-map-detail strong {color:#fff;}
+.cr-map-status.correct {color:#51e79a;}
+.cr-map-status.wrong,.cr-map-status.missed {color:#ff6574;}
+.cr-map-note {color:#a5adb4;font-size:11px;margin:7px 0 0;}
+@media(max-width:600px){.cr-map-viewport{height:clamp(240px,42vh,380px);}.cr-map-toolbar{gap:6px;}.cr-map-legend{gap:5px 9px;}.cr-map-detail{font-size:12px;}}
+
+/* Smooth clown marker selection */
+
+#clown-run-screen .cr-map-marker {
+    transition:
+        transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        box-shadow 220ms ease,
+        border-color 220ms ease;
+}
+
+#clown-run-screen .cr-map-marker.cr-map-highlight,
+#clown-run-screen .cr-map-marker:focus-visible {
+    z-index: 6;
+    outline: none;
+    transform: translate(-50%, -50%) scale(1.18);
+}
+
+/* Correct guess: green glow */
+
+#clown-run-screen .cr-map-marker.cr-map-correct.cr-map-highlight,
+#clown-run-screen .cr-map-marker.cr-map-correct:focus-visible {
+    border-color: #40ff80;
+
+    box-shadow:
+        0 0 8px #40ff80,
+        0 0 18px #40ff80aa,
+        0 0 28px #40ff8055;
+}
+
+/* Incorrect or missed guess: red glow */
+
+#clown-run-screen .cr-map-marker.cr-map-wrong.cr-map-highlight,
+#clown-run-screen .cr-map-marker.cr-map-wrong:focus-visible,
+#clown-run-screen .cr-map-marker.cr-map-missed.cr-map-highlight,
+#clown-run-screen .cr-map-marker.cr-map-missed:focus-visible {
+    border-color: #ff3048;
+
+    box-shadow:
+        0 0 8px #ff3048,
+        0 0 18px #ff3048aa,
+        0 0 28px #ff304855;
+}
+
+.cr-map-key-correct {
+    width: 13px;
+    height: 13px;
+    border: 2px solid #51e79a;
+    border-radius: 50%;
+}
+
+.cr-map-key-wrong {
+    width: 18px;
+    height: 0;
+    border: none;
+    border-top: 2px dashed #db4757;
+    border-radius: 0;
+}
+
+/* Selected clown name labels */
+
+.cr-map-marker-name {
+    position: absolute;
+
+    left: calc(100% + 8px);
+    top: 50%;
+
+    padding: 0;
+
+background: transparent;
+border: none;
+
+color: #ff3048;
+font-size: 13px;
+font-weight: 800;
+
+text-shadow:
+    0 1px 3px #000,
+    0 0 6px #000;
+    white-space: nowrap;
+
+    opacity: 0;
+    visibility: hidden;
+
+    transform: translate(-5px, -50%);
+
+    pointer-events: none;
+
+    transition:
+        opacity 180ms ease,
+        transform 180ms ease,
+        visibility 180ms;
+}
+
+.cr-map-marker.cr-map-highlight
+.cr-map-marker-name {
+    opacity: 1;
+    visibility: visible;
+
+    transform: translate(0, -50%);
+}
+
+/* Correct guess: green text */
+
+.cr-map-marker.cr-map-correct
+.cr-map-marker-name {
+    color: #40ff80;
+}
+
+/* Incorrect or missed guess: red text */
+
+.cr-map-marker.cr-map-wrong
+.cr-map-marker-name,
+.cr-map-marker.cr-map-missed
+.cr-map-marker-name {
+    color: #ff3048;
+}
+
+/* Put the guessed clown's name below its dot */
+
+.cr-map-marker.cr-map-guess
+.cr-map-marker-name {
+    left: 50%;
+    top: calc(100% + 7px);
+
+    transform: translate(-50%, -5px);
+}
+
+.cr-map-marker.cr-map-guess.cr-map-highlight
+.cr-map-marker-name {
+    transform: translate(-50%, 0);
+}
