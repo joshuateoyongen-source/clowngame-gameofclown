@@ -1,0 +1,93 @@
+#rogue-screen[hidden],#rogue-screen [hidden]{display:none!important}#rogue-screen{position:fixed;inset:0;z-index:10000;background:#101820;color:#dceaf0;font:14px system-ui;overflow:hidden;display:grid;place-items:center}#rogue-canvas{width:100%;height:100%;object-fit:contain;image-rendering:auto;display:block;background:#101820}#rogue-hud{position:absolute;inset:0;pointer-events:none}#rogue-objective,#rogue-alarm,#rogue-health,#rogue-ammo,#rogue-dialogue{position:absolute;background:#101820dc;padding:10px 14px;border:1px solid #47616c;border-radius:4px}#rogue-objective{top:16px;left:16px;color:#9de8f4}#rogue-alarm{top:16px;right:16px;text-align:center;font-size:11px}#rogue-bars{display:flex;gap:4px;margin-top:5px}#rogue-bars i{width:24px;height:8px;background:#35434b;border-radius:2px}#rogue-bars i.lit{background:#65d995}#rogue-bars i:nth-child(2).lit{background:#d0df59}#rogue-bars i:nth-child(3).lit{background:#ffc247}#rogue-bars i:nth-child(4).lit{background:#ff8738}#rogue-bars i:nth-child(5).lit{background:#ff343f}#rogue-bars.max{animation:rogue-pulse 1s infinite alternate}@keyframes rogue-pulse{to{opacity:.55}}#rogue-health{bottom:16px;left:16px;color:#7be7b0}#rogue-ammo{bottom:16px;right:16px;font-size:22px}#rogue-dialogue{bottom:65px;left:50%;transform:translateX(-50%);max-width:70%;text-align:center}#rogue-pause,#rogue-terminal{position:absolute;inset:0;background:#08121de8;display:grid;place-items:center;overflow:auto}#rogue-screen .rogue-panel{width:min(520px,90vw);max-height:95vh;overflow:auto;background:#15242e;border:1px solid #577785;padding:22px;box-sizing:border-box;border-radius:8px;text-align:center}#rogue-screen button{background:#284652;color:#e5f4fa;border:1px solid #6b9eaa;border-radius:4px;padding:9px 14px;margin:4px;font:inherit;cursor:pointer}#rogue-screen button:hover{background:#37616e}#rogue-terminal img{max-width:100%;max-height:180px;object-fit:contain}#rogue-start{background:#253b49;color:#bdebf5;border:1px solid #6b9eaa}body.rogue-active #clown-settings-button,body.rogue-active #clown-money-hud{visibility:hidden}body.battery-saver #rogue-bars{animation:none}
+/* Rogue Protocol V4: interface motion and industrial HUD */
+#rogue-screen .rogue-panel{background:linear-gradient(145deg,#20333f,#101b25);box-shadow:0 18px 65px #0009,inset 0 1px #9beaff33;border-radius:5px;border-top:3px solid #70c9de}
+#rogue-pause:not([hidden]),#rogue-terminal:not([hidden]){animation:rogue-overlay-in .24s ease-out}
+#rogue-pause:not([hidden]) .rogue-panel,#rogue-terminal:not([hidden]) .rogue-panel{animation:rogue-panel-in .32s cubic-bezier(.2,.75,.2,1)}
+#rogue-hint:not([hidden]),#rogue-continue:not([hidden]),#rogue-options button{animation:rogue-overlay-in .22s ease-out}
+#rogue-screen button{transition:background .15s,transform .15s,box-shadow .15s}
+#rogue-screen button:hover{transform:translateY(-2px);box-shadow:0 3px 12px #61d9ed33}
+#rogue-screen button:active{transform:scale(.96)}
+#rogue-bars i{transition:background .25s,box-shadow .25s}
+#rogue-bars i.lit{box-shadow:0 0 6px currentColor}
+@keyframes rogue-overlay-in{from{opacity:0}to{opacity:1}}
+@keyframes rogue-panel-in{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){#rogue-screen *,#rogue-screen *::before,#rogue-screen *::after{animation:none!important;transition:none!important}}
+/* V5 tactical HUD */
+#rogue-minimap{position:absolute;top:72px;right:16px;width:180px;height:120px;border:1px solid #557887;box-shadow:0 4px 20px #0008;opacity:.9}
+#rogue-sector{position:absolute;top:58px;left:16px;font:10px monospace;letter-spacing:1px;color:#9ac7d3;background:#09151edb;padding:6px 9px}
+#rogue-ammo{font:600 16px monospace;border-right:3px solid #69d8e9}#rogue-health{border-left:3px solid #65d995}#rogue-objective{border-left:3px solid #70c9de}#rogue-dialogue{border-bottom:2px solid #e5a85b}
+@media(max-width:650px){#rogue-minimap{width:120px;height:80px;top:85px}#rogue-sector{top:72px;font-size:8px;max-width:50%}}
+/* V6: diegetic specimen scanner */
+#rogue-terminal{background:#061018d9;backdrop-filter:blur(3px)}
+#rogue-terminal .rogue-panel{width:min(720px,94vw);text-align:left;border:1px solid #4f9bab;border-left:5px solid #69e0ef;border-radius:0;background:linear-gradient(145deg,#152b36,#07131d);font-family:monospace;padding:24px;box-shadow:0 0 45px #1c9db333}
+#rogue-terminal h2{font-size:clamp(16px,3vw,25px);letter-spacing:2px;color:#8af0f8;margin:0 0 8px}#rogue-terminal .rogue-panel>p{color:#9ebbc6;font-size:12px;letter-spacing:.5px}
+.rogue-scan{position:relative;overflow:hidden;background:#030a10;border:1px solid #4f9bab;display:grid;place-items:center;min-height:160px}.rogue-scan img{width:100%;height:clamp(130px,28vh,240px);max-height:none!important;object-fit:contain}.rogue-scan span{position:absolute;bottom:0;left:0;background:#07131ddd;color:#83e5ed;padding:6px;font-size:10px}.rogue-scan:after{content:'';position:absolute;left:0;right:0;height:2px;background:#76f7ed;box-shadow:0 0 14px #76f7ed;animation:rogue-scanline 3s linear infinite;pointer-events:none}@keyframes rogue-scanline{from{top:0}to{top:100%}}
+#rogue-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}#rogue-options button{margin:0;text-align:left;border-radius:0;background:#102c39;border:1px solid #387b8a;padding:12px;color:#d8f7fa}#rogue-options button:before{content:attr(data-code) ' / ';color:#6ce6f1}#rogue-terminal button:hover{background:#205061}#rogue-terminal[data-status=verified] .rogue-panel{border-color:#62e9a2}#rogue-terminal[data-status=training] .rogue-panel,#rogue-terminal[data-status=override] .rogue-panel{border-color:#e6b56a}#rogue-lesson:not(:empty){border-left:3px solid #7ee6c5;padding:12px;background:#15323b;line-height:1.6}#rogue-hint{border-left:3px solid #e5b86a;padding:10px;background:#263039}#rogue-continue{background:#215b4c!important}body.battery-saver .rogue-scan:after{animation:none}
+
+/* V7: allow fine model and texture details to remain visible. */
+#rogue-canvas{image-rendering:auto}
+
+/* V8 mission typography */
+#rogue-screen{font-family:"Bahnschrift","DIN Alternate","Trebuchet MS",system-ui,sans-serif;letter-spacing:.035em}#rogue-objective{top:18px;left:18px;max-width:min(54vw,440px);font-size:clamp(15px,2.2vw,24px);font-weight:700;line-height:1.2;background:linear-gradient(90deg,#071923ed,#102b38d9);padding:12px 18px;border-left:4px solid #7deaff;text-transform:uppercase;box-shadow:0 4px 22px #0008}#rogue-objective:before{content:"CURRENT OBJECTIVE / " attr(data-floor);display:block;font-size:10px;letter-spacing:.16em;color:#8dbbc8;margin-bottom:6px}#rogue-sector{top:110px;left:18px;max-width:52vw}#rogue-screen h2,#rogue-ammo,#rogue-sector{font-family:"Bahnschrift","DIN Alternate",monospace}#rogue-dialogue{font-weight:600} @media(max-width:650px){#rogue-sector{top:105px}#rogue-objective{padding:8px 10px}}
+
+#rogue-seed-panel{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:1px solid #395764;font:11px monospace;color:#9de8f4}#rogue-seed-panel input{max-width:105px;background:#071923;color:#bcefff;border:1px solid #476d7a;border-radius:3px;padding:8px;font:inherit;text-transform:uppercase}#rogue-seed-panel button{font-size:11px;padding:7px 10px}
+/* V11: numbered dossier lock and mission briefing */
+#rogue-objective{z-index:3;transform-origin:center;max-width:min(48vw,450px)}
+#rogue-dialogue{z-index:2;max-width:min(78vw,720px);font-size:clamp(14px,1.8vw,18px);line-height:1.35}
+#rogue-lock-slots{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 8px}
+#rogue-lock-slots .rogue-slot{flex:1;min-width:90px;background:#0a202c;border:1px solid #4d9caa;color:#acecf4;text-align:center;font-size:12px;margin:0}
+#rogue-lock-slots .rogue-slot:disabled{opacity:.5}
+#rogue-verify{display:block;width:100%;background:#16605c!important;border:1px solid #78ecda!important;letter-spacing:1px;font-weight:bold;margin:12px 0!important}
+#rogue-screen button:disabled{opacity:.45;cursor:default;transform:none;box-shadow:none}
+#rogue-verify[hidden]{display:none!important}
+/* V12: unordered passkeys and optional found records */
+#rogue-options button.selected{background:#1f594c;border-color:#7de8b6;color:#caffde;box-shadow:inset 0 0 0 1px #7de8b6}
+#rogue-lore-prompt{position:absolute;left:50%;top:63%;transform:translateX(-50%);padding:8px 14px;background:#0a1926ed;border:1px solid #8ec9cb;color:#c3f7ee;font-weight:bold;letter-spacing:.09em}
+#rogue-lore{position:absolute;inset:0;background:#071019d9;display:grid;place-items:center;overflow:auto}
+#rogue-lore .rogue-panel{width:min(650px,92vw);text-align:left;background:#0d2931;border:1px solid #72b7a9;box-shadow:0 0 50px #000a;padding:28px;line-height:1.65;font-family:monospace}
+#rogue-lore h2{color:#a1f2d6;line-height:1.2;margin:12px 0 22px;font-size:clamp(18px,3vw,26px)}
+#rogue-lore p:first-child{font-size:11px;letter-spacing:.13em;color:#7cbbaa}
+#rogue-lore p:nth-of-type(2){white-space:pre-wrap;font-size:clamp(14px,2vw,18px)}
+#rogue-lore[data-type=Note] .rogue-panel{background:#e5d2a7;color:#402c1d;border-color:#9c7c45;font-family:Georgia,serif}
+#rogue-lore[data-type=Note] h2,#rogue-lore[data-type=Note] p:first-child{color:#65482a}
+#rogue-lore button{margin:18px 0 0}
+#rogue-options button:before{content:none}
+#rogue-lore{z-index:6}
+/* V13 photographic puzzle interface */
+#rogue-options.rogue-photo-options{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;max-height:50vh;overflow:auto}
+#rogue-options .rogue-specimen{width:100%;padding:5px;min-height:112px;display:grid;place-items:center;background:#102634;border:2px solid #496d80}
+#rogue-options .rogue-specimen img{display:block;width:100%;height:clamp(90px,19vh,156px);object-fit:contain;background:#06131b;border-radius:3px}
+#rogue-options .rogue-specimen.selected{border-color:#80ffd0;background:#215c4e;box-shadow:0 0 12px #47d8a53d}
+.rogue-photo-fallback{font-size:13px;color:#b4dce0;padding:12px;text-align:center}
+.rogue-catalog-card{display:flex;flex-direction:column;gap:7px}
+.rogue-catalog-card select{background:#102c39;color:#d8f7fa;border:1px solid #6ca3ae;border-radius:3px;padding:8px;width:100%;font:inherit}
+
+/* V14: fractional detection and optional field terminals */
+#rogue-bars i{--alarm-fill:0%;--alarm-color:#70e0aa;background:linear-gradient(to right,var(--alarm-color) var(--alarm-fill),#35434b var(--alarm-fill))}
+#rogue-bars i:nth-child(2){--alarm-color:#d7df64}#rogue-bars i:nth-child(3){--alarm-color:#ffba62}#rogue-bars i:nth-child(4),#rogue-bars i:nth-child(5){--alarm-color:#ff575a}
+#rogue-bars i.lit,#rogue-bars.max i.lit{background:linear-gradient(to right,var(--alarm-color) var(--alarm-fill),#35434b var(--alarm-fill));box-shadow:0 0 5px var(--alarm-color)}
+#rogue-alarm-status{font:9px monospace;letter-spacing:.6px;color:#a5d8db;margin-top:5px}#rogue-alarm-status.alert{color:#ff7777;font-weight:700}
+#rogue-minimap{top:90px}
+#rogue-lock-slots.rogue-field-photo{display:flex;justify-content:center;grid-template-columns:1fr}
+#rogue-lock-slots.rogue-field-photo .rogue-specimen{width:min(230px,70vw);padding:0;cursor:default}#rogue-lock-slots.rogue-field-photo img{height:clamp(100px,19vh,170px);object-fit:contain;width:100%}
+#rogue-bars i:nth-child(n).lit{background:linear-gradient(to right,var(--alarm-color) var(--alarm-fill),#35434b var(--alarm-fill));box-shadow:0 0 5px var(--alarm-color)}
+
+#rogue-boss{position:absolute;top:12%;left:50%;transform:translateX(-50%);width:min(58vw,540px);text-align:center;background:#100b18e8;border:1px solid #b78a60;padding:10px;color:#ffdbb4;font: bold 14px monospace;letter-spacing:2px}#rogue-boss>div{height:12px;background:#3c2530;margin:8px 0;border:1px solid #98534d}#rogue-boss i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#a32945,#ff865a);transition:width .15s linear}#rogue-boss small{color:#ffb16c;letter-spacing:1px}#rogue-ending-fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:5}#rogue-pa{position:absolute;top:32%;left:50%;transform:translateX(-50%);width:min(75vw,680px);padding:15px 20px;background:#160e1bea;border:1px solid #d77865;color:#ffcfb8;font:bold 18px monospace;text-align:center;letter-spacing:1px}#rogue-pause{z-index:6}
+.rogue-engineering-display{padding:14px 18px;background:#071e29;border:1px solid #6cc5ca;color:#a3ffdb;font:bold 24px monospace;letter-spacing:3px;min-width:140px}
+
+/* V16 tactile puzzle panels */
+.rogue-wire-board{display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,14vw,120px);position:relative;background:#090d11;border:3px solid #37444b;padding:20px!important}
+.wire-side{display:grid;gap:12px}.wire-node{position:relative!important;margin:0!important;border:3px solid currentColor!important;background:#15191c!important;color:#fff!important;font:700 11px monospace!important;box-shadow:0 0 9px currentColor!important}
+.wire-node.red{color:#ff4a4a!important}.wire-node.blue{color:#4d86ff!important}.wire-node.yellow{color:#ffd84d!important}.wire-node.matched{color:#57ff91!important;opacity:.75}
+.wire-side:first-child .wire-node:after,.wire-side:last-child .wire-node:before{content:"";position:absolute;top:50%;width:28px;height:4px;background:currentColor;box-shadow:0 0 7px currentColor}.wire-side:first-child .wire-node:after{right:-30px}.wire-side:last-child .wire-node:before{left:-30px}
+.rogue-switch-board{display:flex;justify-content:center;gap:22px;background:#101317;border:3px solid #444;padding:22px!important}.rogue-switch-board>div{display:grid;gap:10px;place-items:center}.rogue-switch-board i{width:16px;height:16px;border-radius:50%;background:#421f22;box-shadow:0 0 5px #f33}.rogue-switch-board i.target-on{background:#72ff76;box-shadow:0 0 12px #4fff68}.rogue-switch-board button{min-width:68px!important;border:2px solid #667!important;background:#23272c!important}.rogue-switch-board button.switch-on{transform:translateY(-5px);background:#315f42!important;color:#9fffb1!important}
+.rogue-key-board{color:#ffe26e!important;border-color:#cba848!important;box-shadow:0 0 18px #ffdb5755!important}
+
+/* A distinct retro portrait dialogue frame, inspired by early action games. */
+#rogue-dialogue{min-height:62px;padding:12px 18px 12px 84px!important;text-align:left!important;background:linear-gradient(#1e2428,#090d10)!important;border:4px ridge #667079!important;border-radius:0!important;color:#f6e8c5!important;font:700 clamp(13px,1.7vw,17px)/1.35 "Courier New",monospace!important;text-shadow:2px 2px #000;box-shadow:0 7px 0 #050607,0 0 18px #000!important}
+#rogue-dialogue:before{content:"O-17";position:absolute;left:9px;top:8px;width:58px;height:46px;display:grid;place-items:end center;padding-bottom:4px;box-sizing:border-box;background:radial-gradient(ellipse at 56% 48%,#fff 0 7%,#111 8% 10%,transparent 11%),linear-gradient(155deg,transparent 0 17%,#ff9838 18% 38%,#fff 39% 50%,#ff8735 51% 72%,transparent 73%);border:2px solid #89939a;color:#fff;font:900 9px monospace;text-shadow:1px 1px #000}
+#rogue-dialogue[data-speaker="TRIGGERFISH"]:before{content:"TF";background:radial-gradient(ellipse at 62% 42%,#fff 0 7%,#111 8% 11%,transparent 12%),repeating-linear-gradient(90deg,#d7b34f 0 8px,#50382e 8px 13px);color:#ffd77a}
+#rogue-dialogue[data-speaker="SYSTEM"]:before{content:"SYS";background:#19242b;color:#7deaff}
+
+@keyframes rogue-puzzle-pulse{50%{filter:drop-shadow(0 0 8px #58ff93);opacity:.72}}
+#rogue-minimap{filter:drop-shadow(0 0 3px #5cff8d55)}

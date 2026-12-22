@@ -18,7 +18,7 @@
   const canonical = s => aliases.get(String(s || '').trim().toLowerCase());
   const modes = Object.freeze({
     free:'Free Play', beginner:'Clown Beginner', surviveal:'Clown Surviveal',
-    cluny:'Cluny Court', point:'Point Party', chase:'Triggerfish Chase', partyduel:'Party Duels'
+    cluny:'Cluny Court', point:'Point Party', chase:'Triggerfish Chase', partyduel:'Party Duels', fps:'Clown: Rogue Protocol'
   });
   const difficultyLabels = ['','Easy','Moderate','Challenging','Very challenging'];
   const modeKeys = Object.keys(modes);

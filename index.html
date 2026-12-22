@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="analytics.css">
     <link rel="stylesheet" href="clown-factory.css">
     <link rel="manifest" href="./manifest.json">
+<link rel="stylesheet" href="clown-fps.css">
 </head>
 <body>
     <div id="red-flash-overlay"></div>
@@ -38,6 +39,7 @@
         <button id="clown-convention-button">Clown Convention</button>
         <button id="clown-run-button" type="button" title="A darker dive awaits">Clown Surviveal</button>
         <button id="clown-factory-button" type="button">Santa Clown's Factory</button>
+        <button id="rogue-start" type="button">Clown: Rogue Protocol</button>
         <button id="analytics-button" type="button">Analytics</button>
         <p id="analytics-lock-message" role="status" hidden></p>
         <button id="clown-case-button" type="button">
@@ -673,5 +675,6 @@ if (
 <section id="cf-screen" hidden><div id="cf-top"><h1>Santa Clown's Factory</h1><button id="cf-exit">End shift</button></div><div id="cf-stats"></div><div id="cf-rules"></div><div id="cf-board"></div><div id="cf-feedback" aria-live="polite"></div><div id="cf-dialog" hidden><div id="cf-santa"></div><div id="cf-bubble"><strong>Santa Clown</strong><p id="cf-speech"></p><button id="cf-prev" aria-label="Previous speech">←</button><span id="cf-page"></span><button id="cf-next" aria-label="Next speech">→</button></div></div></section>
 <script src="clown-factory-toys.js"></script><script src="clown-factory-rounds.js"></script><script src="clown-factory.js"></script>
 
+<section id="rogue-screen" hidden><canvas id="rogue-canvas" aria-label="First person facility view"></canvas><div id="rogue-hud"><div id="rogue-objective"></div><div id="rogue-alarm">Alarm Detection<div id="rogue-bars"><i></i><i></i><i></i><i></i><i></i></div></div><div id="rogue-health"></div><div id="rogue-ammo"></div><div id="rogue-dialogue"></div></div><div id="rogue-pause"><div class="rogue-panel"><h1 id="rogue-pause-title">BREACH PROTOCOL</h1><p>WASD move · Mouse or arrows look · Click fire · Space jump · Ctrl crouch · R reload · E interact · Q partner · Shift sprint · Esc pause</p><button id="rogue-resume">Enter facility</button><button id="rogue-exit">Return home</button></div></div><div id="rogue-terminal" hidden><div class="rogue-panel"><h2>BioLock // Security access</h2><p>Optional identification challenge</p><img src="images/ocellaris1.JPG" alt="Clownfish to identify" loading="lazy"><div id="rogue-options"></div><button id="rogue-ask">Ask partner</button><p id="rogue-hint" hidden>Look for three white bands and relatively thin black margins.</p><button id="rogue-override">Override terminal</button><p id="rogue-lesson" aria-live="polite"></p><button id="rogue-continue" hidden>Continue mission</button></div></div></section><script src="clown-fps-levels.js"></script><script src="clown-fps-engine.js"></script><script src="clown-fps.js"></script>
 </body>
 </html>

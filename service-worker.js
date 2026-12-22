@@ -2,7 +2,7 @@
 // Generated from the project's CSV file list.
 // The first online visit downloads the listed game assets for offline use.
 
-const CACHE_NAME = "clown-game-offline-v19";
+const CACHE_NAME = "clown-game-offline-v36-rogue";
 const ASSET_CACHE = "clown-game-assets-v1";
 const ASSET_MANIFEST_VERSION = "ed162ed7d42e";
 const APP_SHELL = [
@@ -10,6 +10,12 @@ const APP_SHELL = [
     "./index.html",
     "./script.js",
     "./analytics.js",
+    "./clown-fps.js",
+    "./clown-fps-engine.js",
+    "./rogue-models.png",
+    "./rogue-furniture.png",
+    "./clown-fps-levels.js",
+    "./clown-fps.css",
     "./analytics.css",
     "./clown-case.js",
     "./clown-shop.js",
@@ -28,6 +34,15 @@ const APP_SHELL = [
 ];
 
 const ASSETS_TO_CACHE = [
+  "clownfps/fire.mp3",
+  "clownfps/codeblack-0.mp3",
+  "clownfps/codeblack-1.mp3",
+  "clownfps/codeblack-2.mp3",
+  "clownfps/codeblack-3.mp3",
+  "clownfps/codeblack-4.mp3",
+  "clownfps/alarm-fallback.mp3",
+  "clownfps/reload.mp3",
+  "clownfps/automaticdoor.mp3",
   "generate-fish.js",
   "index.html",
   "manifest.json",

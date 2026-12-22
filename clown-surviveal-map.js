@@ -60,7 +60,7 @@
     const pictures=new Map(species.map(s=>[key(s.name),s.imgs]));
     return encounters.map((entry,index)=>{
       const guessed=entry.guess && entry.guess!=='No guess';
-      const actual=sample(entry.answer);
+      const actual=entry.actualLocation||sample(entry.answer);
       const correct = guessed &&
     key(entry.answer) === key(entry.guess);
 
@@ -569,5 +569,5 @@ function animateMapView(endScale, endX, endY) {
 };
     reset();
   }
-  window.clownSurvivealMap={render,clear};
+  window.clownSurvivealMap={render,clear,sampleLocation:name=>{const p=sample(name);return p?[...p]:null;},mapWidth:WIDTH,mapHeight:HEIGHT,extendedWidth:EXTENDED_WIDTH};
 })();

@@ -2192,3 +2192,65 @@ text-shadow:
 .cr-map-marker-name {
     transform: translate(-50%, 0);
 }
+/* Clown Surviveal — new merchant items */
+.cr-fren-discount {display:block;color:#fce3a2;font-size:11px;font-weight:800;letter-spacing:.03em;}
+.cr-shop-cost s {font-size:11px;color:#bdaea7;font-weight:500;}
+#clown-run-screen .cr-item-tools {position:absolute;left:9px;top:25%;z-index:12;display:flex;flex-direction:column;gap:7px;pointer-events:auto;}
+#clown-run-screen .cr-item-tool {width:38px;height:38px;padding:0;display:grid;place-items:center;border:1px solid #b89c71;border-radius:7px;background:#171820e8;color:#fae2b2;font:800 19px Georgia,serif;box-shadow:0 3px 10px #0009;touch-action:manipulation;}
+#clown-run-screen .cr-item-tool:hover,#clown-run-screen .cr-item-tool:focus-visible {background:#3d3030;color:#fff5d8;}
+#clown-run-screen .cr-item-tools[hidden],#clown-run-screen .cr-item-tool[hidden],#clown-run-screen .cr-item-prop[hidden],#clown-run-screen .cr-item-notice[hidden],#clown-run-screen .cr-helper-choice[hidden],#clown-run-screen .cr-helper-list[hidden],#clown-run-screen .cr-helper-message[hidden],#clown-run-screen .cr-countdown-map[hidden] {display:none!important;}
+.cr-item-prop {position:absolute;left:53px;bottom:14%;z-index:13;max-width:26%;pointer-events:none;transform-origin:0 100%;animation:cr-item-prop-motion 5.1s both;}
+.cr-item-prop-photo {width:clamp(90px,15vw,185px);padding:5px 5px 13px;box-sizing:border-box;background:#f4e9d0;border:1px solid #b9a98a;box-shadow:2px 8px 18px #000a;}
+.cr-item-prop-photo img {display:block;width:100%;max-height:clamp(75px,20vh,165px);object-fit:contain;background:#e9e2d0;}
+.cr-item-prop-saurus {width:clamp(80px,13vw,155px);padding:5px;background:#3c2419;box-shadow:2px 8px 18px #000a;border-radius:4px 8px 8px 4px;}
+.cr-saurus-page {display:grid;place-items:center;min-height:clamp(65px,15vh,130px);font:900 clamp(42px,8vw,85px) Georgia,serif;color:#4c291b;background:linear-gradient(90deg,#c7b18c 0%,#efe3c9 12%,#fff4dc 48%,#d9c5a5 50%,#f7e9cd 55%);border-radius:3px 7px 7px 3px;text-shadow:0 1px #fff;}
+@keyframes cr-item-prop-motion {
+  0% {opacity:0;transform:translate(-45px,130%) rotate(-30deg) scale(.75);}
+  10% {opacity:1;transform:translate(0,-4px) rotate(4deg) scale(1.03);}
+  17%,82% {opacity:1;transform:translate(0,0) rotate(-4deg);}
+  100% {opacity:0;transform:translate(-45px,135%) rotate(-22deg) scale(.85);}
+}
+.cr-item-notice {position:absolute;z-index:201;top:16%;left:50%;max-width:90%;transform:translateX(-50%);font:bold 14px system-ui,sans-serif;color:#c1ffd4;text-shadow:0 1px 3px #000,0 0 6px #000;background:#091b15e8;border:1px solid #537e60;border-radius:6px;padding:8px 12px;pointer-events:none;}
+
+/* Full illumination overrides the normal fifth/seventh day darkness, not other game logic. */
+#clown-run-screen.cr-full-reef-light:not(.cr-anemone-refuge) #cr-world,
+#clown-run-screen.cr-full-reef-light:not(.cr-anemone-refuge) #cr-inspect-image {filter:none!important;}
+#clown-run-screen.cr-full-reef-light #cr-world::after {opacity:0;}
+#clown-run-screen.cr-full-reef-light #cr-flashlight,
+#clown-run-screen.cr-full-reef-light .cr-lantern-light {display:none!important;}
+#clown-run-screen.cr-full-reef-light #cr-danger-tint {opacity:0!important;}
+#clown-run-screen.cr-full-reef-light.cr-morpho .cr-clue {filter:none!important;}
+#cr-reef.cr-flare-flash::after {content:'';position:absolute;inset:0;z-index:14;background:#fff1b8;pointer-events:none;animation:cr-flare-burst .65s ease-out both;}
+@keyframes cr-flare-burst {0% {opacity:.82;} 28% {opacity:.4;} 100% {opacity:0;}}
+
+/* Personal Helper Fren has a controlled dropdown so advice only appears after choosing/closing. */
+.cr-helper-choice {position:relative;flex:0 1 300px;min-width:130px;text-align:left;}
+#clown-run-screen #cr-helper-toggle {width:100%;padding:6px 10px;background:#191e25;color:#eee;border:1px solid #5c6269;border-radius:4px;text-align:left;}
+#clown-run-screen #cr-helper-toggle.cr-exact-selected {outline:2px solid #ffdf3c;box-shadow:0 0 9px 2px #ffe34880;}
+.cr-helper-list {position:absolute;left:0;right:0;bottom:calc(100% + 5px);z-index:100;max-height:min(260px,40vh);overflow-y:auto;background:#101820;border:1px solid #8996a1;border-radius:5px;padding:3px;box-shadow:0 5px 20px #000d;overscroll-behavior:contain;}
+#clown-run-screen .cr-helper-list button {display:block;width:100%;border:0;border-radius:3px;text-align:left;padding:6px 8px;background:transparent;font-size:13px;color:#e9edf2;}
+#clown-run-screen .cr-helper-list button:hover,#clown-run-screen .cr-helper-list button:focus-visible,#clown-run-screen .cr-helper-list button[aria-selected="true"] {background:#354658;outline:none;}
+#clown-run-screen .cr-helper-list button.cr-helper-exact {color:#ffe35c!important;background:#554414!important;}
+.cr-helper-message {flex-basis:100%;color:#ff4d5c;font:700 12px system-ui,sans-serif;text-align:center;text-shadow:0 1px 2px #000;}
+.cr-helper-message.cr-helper-agrees {color:#51ff94;}
+
+/* Pull the MotmotMaps paper up during the countdown and fold it away on DIVE. */
+.cr-countdown-map {position:absolute;right:clamp(7px,2vw,22px);bottom:clamp(7px,2vw,22px);z-index:2;width:clamp(105px,27%,290px);max-height:27%;pointer-events:none;perspective:750px;transform-origin:100% 100%;}
+.cr-countdown-map-paper {position:relative;width:100%;overflow:hidden;background:#05090e;box-shadow:2px 5px 13px #000b;outline:3px solid #e1d0ac;transform-origin:100% 100%;border-radius:1px;}
+.cr-countdown-map-paper img {display:block;height:100%;position:absolute;top:0;left:0;max-width:none;object-fit:fill;}
+.cr-countdown-map-paper::after {content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 32%,#fff2 33%,#0003 34%,transparent 35%,transparent 65%,#fff2 66%,#0003 67%,transparent 68%);pointer-events:none;}
+.cr-countdown-map-pin {position:absolute;z-index:1;width:10px;height:10px;border-radius:50% 50% 50% 0;background:#ed1830;border:1px solid #fff;box-shadow:0 1px 4px #000;transform:translate(-50%,-100%) rotate(-45deg);opacity:1;}
+.cr-countdown-map-open {animation:cr-map-pull .65s cubic-bezier(.16,.8,.24,1) both;}
+.cr-countdown-map-open .cr-countdown-map-paper {animation:cr-map-unfold .7s cubic-bezier(.2,.72,.22,1) both;}
+.cr-countdown-map-open .cr-countdown-map-pin {animation:cr-map-pin-drop .45s .55s ease-out both;}
+.cr-countdown-map-close {animation:cr-map-put-away .65s ease-in both;}
+.cr-countdown-map-close .cr-countdown-map-paper {animation:cr-map-fold .55s ease-in both;}
+@keyframes cr-map-pull {from {opacity:0;transform:translate(45%,145%) rotate(24deg);} to {opacity:1;transform:translate(0,0) rotate(-2deg);}}
+@keyframes cr-map-unfold {0% {transform:rotateY(-65deg) scaleX(.32);} 70% {transform:rotateY(8deg) scaleX(1.02);} 100% {transform:rotateY(0) scaleX(1);}}
+@keyframes cr-map-pin-drop {0% {opacity:0;transform:translate(-50%,-260%) rotate(-45deg);} 65% {opacity:1;transform:translate(-50%,-90%) rotate(-45deg);} 100% {opacity:1;transform:translate(-50%,-100%) rotate(-45deg);}}
+@keyframes cr-map-put-away {0% {opacity:1;transform:rotate(-2deg);} 100% {opacity:0;transform:translate(45%,145%) rotate(24deg);}}
+@keyframes cr-map-fold {to {transform:rotateY(-65deg) scaleX(.32);}}
+@media (max-width:550px) {.cr-item-prop {left:50px;max-width:30%;}.cr-countdown-map {width:29%;min-width:0;}.cr-helper-choice {flex-basis:55%;}}
+@media (prefers-reduced-motion:reduce) {
+  .cr-item-prop {animation:none;}.cr-countdown-map-open,.cr-countdown-map-open .cr-countdown-map-paper,.cr-countdown-map-open .cr-countdown-map-pin {animation:none;}.cr-countdown-map-close {opacity:0;animation:none;}.cr-countdown-map-close .cr-countdown-map-paper {animation:none;}#cr-reef.cr-flare-flash::after {animation:none;opacity:0;}
+}
