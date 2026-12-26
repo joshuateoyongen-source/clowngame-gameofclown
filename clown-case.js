@@ -77,6 +77,7 @@
             sound: "golditem",
             gold: true,
             species: {
+                Guanu: 230.00,
                 Thiellei: 220.40,
                 Omanensis: 176.50,
                 Milii: 130.90
@@ -280,8 +281,10 @@ function rollRandomRewardTier() {
     return tiers[1];
 }
 
-    function rollClown(crabCase = false) {
-    const rolledTier = rollTier(crabCase);
+    function rollClown(crabCase = false, goldCase = false) {
+    const rolledTier = goldCase
+        ? tiers.find(tier => tier.gold)
+        : rollTier(crabCase);
 
 const isRandom = rolledTier === randomTier;
 
@@ -368,6 +371,23 @@ function formatClownName(element, name) {
     }
 }
 
+function rollGoldMultiplier(baseValue) {
+    const jackpotChance = 0.04;
+    const jackpotMinimum = 1000000;
+    const tailExponent = 0.8;
+
+    if (Math.random() < jackpotChance) {
+        const jackpotValue =
+            jackpotMinimum /
+            Math.pow(1 - Math.random(), 1 / tailExponent);
+
+        return jackpotValue / baseValue;
+    }
+
+    // Ordinary Gold value distribution.
+    return 2 - 9.5 * Math.log(1 - Math.random());
+}
+
     function showReward(clown) {
 
         lifetimeCases++;
@@ -382,16 +402,13 @@ try {
 }
         const condition = pick(conditions);
 
-// Gold Breeding Females can reach a 13x multiplier.
-const maxMultiplier =
-    clown.tier.gold && condition.name === "Breeding Female"
-        ? 21
-        : condition.max;
 
 const multiplier =
-    condition.min +
-    Math.random() *
-    (maxMultiplier - condition.min);
+    clown.tier.gold &&
+    condition.name === "Breeding Female"
+        ? rollGoldMultiplier(clown.baseValue)
+        : condition.min +
+          Math.random() * (condition.max - condition.min);
 
 // Independent 4% chance of CrabTrak.
 const isCrabTrak = Math.random() < 0.11;
@@ -400,8 +417,13 @@ const crabTrakMultiplier = isCrabTrak
     ? 1.05 + Math.random() * 0.55
     : 1;
 
+const caseMultiplier = currentCaseType === "gold" ? 1.10 : 1;
+
 const value =
-    clown.baseValue * multiplier * crabTrakMultiplier;
+    clown.baseValue *
+    multiplier *
+    crabTrakMultiplier *
+    caseMultiplier;
 
         reveal.style.setProperty(
             "--cc-color",
@@ -464,6 +486,14 @@ if (window.clownSettings?.autoSaveCases) {
         playSound(clown.tier.sound);
 
         spinning = false;
+        $("cc-again").disabled =
+    currentCaseType === "gold" &&
+    window.clownShop.getGoldCaseRemaining() === 0;
+
+if ($("cc-again").disabled) {
+    $("cc-again").textContent =
+        "Gold Case Purchase Limit Reached";
+}
     }
 
     function cashOutReward() {
@@ -491,11 +521,19 @@ if (window.clownSettings?.autoSaveCases) {
             return false;
         }
     }
+    if (caseType === "gold") {
+    if (!window.clownShop.purchaseGoldCase()) {
+        return false;
+    }
+}
 
     currentCaseType = caseType;
+    $("cc-again").disabled = false;
 
     $("cc-again").textContent =
-        caseType === "crab"
+    caseType === "gold"
+        ? "Open Another Gold Case — €400"
+        : caseType === "crab"
             ? "Open Another Crab Case — €35"
             : "Open Another Case";
 
@@ -519,7 +557,8 @@ rewardSaved = false;
 
         // The winner is selected before spinning.
         const winner = rollClown(
-    currentCaseType === "crab"
+    currentCaseType === "crab",
+    currentCaseType === "gold"
 );
 
         const totalCards = 65;
@@ -537,7 +576,10 @@ const duration = fastCase ? 3800 : 7600;
             const clown =
     i === winningIndex
         ? winner
-        : rollClown(currentCaseType === "crab");
+        : rollClown(
+            currentCaseType === "crab",
+            currentCaseType === "gold"
+        );
 
             fragment.appendChild(makeCard(clown));
         }
@@ -979,6 +1021,12 @@ $("cc-sell-confirm").addEventListener(
 
 
 window.clownCaseShop = {
+    openGoldCase() {
+    openCase("gold");
+
+    return spinning &&
+        currentCaseType === "gold";
+},
 
     openCrabCase() {
     openCase("crab");

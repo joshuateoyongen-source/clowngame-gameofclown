@@ -211,6 +211,7 @@ musicbox.addEventListener("error", () => {
 });
 
 let musicboxFadeId = null;
+let musicboxRequested = false;
 
 function fadeMusicbox(targetVolume, duration = 1500) {
     cancelAnimationFrame(musicboxFadeId);
@@ -218,20 +219,20 @@ function fadeMusicbox(targetVolume, duration = 1500) {
     const startVolume = musicbox.volume;
     const startTime = performance.now();
 
-    if (targetVolume > 0) {
-    musicbox.muted = false;
-    musicbox.loop = true;
-
-    musicbox.play().catch(error => {
-        console.warn("Music box playback failed:", error);
-    });
-}
-
     function animate(now) {
-        const progress = Math.min(1, (now - startTime) / duration);
+        const progress = Math.min(
+            1,
+            (now - startTime) / duration
+        );
 
-        musicbox.volume =
-            startVolume + (targetVolume - startVolume) * progress;
+        musicbox.volume = Math.max(
+            0,
+            Math.min(
+                1,
+                startVolume +
+                (targetVolume - startVolume) * progress
+            )
+        );
 
         if (progress < 1) {
             musicboxFadeId = requestAnimationFrame(animate);
@@ -241,8 +242,50 @@ function fadeMusicbox(targetVolume, duration = 1500) {
         }
     }
 
+    if (targetVolume === 0) {
+        musicboxRequested = false;
+    }
+
     musicboxFadeId = requestAnimationFrame(animate);
 }
+
+function startGameEndMusic() {
+    musicboxRequested = true;
+
+    cancelAnimationFrame(musicboxFadeId);
+
+    musicbox.pause();
+    musicbox.currentTime = 0;
+    musicbox.muted = false;
+    musicbox.loop = true;
+    musicbox.volume = 0.05;
+
+    attemptMusicboxPlayback();
+}
+
+function attemptMusicboxPlayback() {
+    if (!musicboxRequested || !musicbox.paused) return;
+
+    musicbox.play().then(() => {
+        if (!musicboxRequested) {
+            musicbox.pause();
+            return;
+        }
+
+        fadeMusicbox(0.28, 2000);
+
+    }).catch(error => {
+        console.warn(
+            'Musicbox playback failed:',
+            error,
+            musicbox.src
+        );
+    });
+}
+
+// Retry if the browser initially blocks autoplay.
+document.addEventListener('click', attemptMusicboxPlayback);
+document.addEventListener('keydown', attemptMusicboxPlayback);
   Object.values(sfx).forEach(a => { a.preload = 'auto'; });
   const deathReason = document.createElement('p');
 
@@ -393,14 +436,487 @@ anemoneHealAmount:50, anemoneSafeUntil:0, anemonePausedDistance:0,
     {id:'thesaurus',name:'The Saurus',cost:5,desc:'Open a thesaurus during a day to check the first letter of the clown name. Single use.'},
     {id:'defibrillator',name:'Defibrillator',cost:8,desc:'When you would run out of HP, resuscitate yourself to negate the damage.'},
     {id:'emergencyflare',name:'Emergency Flare',cost:5,desc:'Throw a flare on a day to illuminate the reef. Single use.'},
+    {id:'railgun',name:'Magnetically-Amplified Photon Converging Railgun',cost:6,slots:2,desc:'Right-click the reef to aim, then right-click the crosshair to fire, dispersing the entire reef. Uses two slots. Single use.'},
+    {id:'triggermask',name:'Trigger Mask',cost:3,desc:'Clown images swim around the reef slowly.'},
+    {id:'phytofeed',name:'Phytofeed',cost:1,immediate:true,desc:'Heal 150 HP.'},
+    {id:'zoofeed',name:'Zoofeed',cost:1,immediate:true,desc:'Heal 40 HP on each of the next four days.'},
+    {id:'catchgame',name:'Catch Game',cost:1,immediate:true,desc:'You may now refresh the shop once per visit for one clown coin.'},
+    {id:'liquidpain',name:'Liquid Pain',cost:3,immediate:true,desc:'Pain. It causes a lot of pain; but at the very least it makes the trigger start 20m further away.'},
+    {id:'miniaturiser',name:'Miniaturiser',cost:3,desc:'Miniaturize yourself. The Triggerfish loses track of you, but rushes once it finds you.'},
+    {id:'cuttlefish',name:'Cuttlefish Extract',cost:3,desc:'Heal 200 HP on a correct guess; take 50% more damage on an incorrect guess.'},
+    {id:'timewarp',name:'Time Warp',cost:4,desc:'Start each day either 10 m farther away or 5 m closer to the Triggerfish.'},
+    {id:'sourliquorice',name:'Sour Liquorice',cost:4,desc:'Heal for 125HP per every successful guess, but take 40HP of damage every day.'},
+    {id:'blindfold',name:'Blindfold',cost:1,immediate:true,desc:'Gain 11 coins. Miss your next two merchant visits.'},
+    {id:'turtleegg',name:'Turtle Egg',cost:2,desc:'Turtle will vow to protect you.'},
+    {id:'dejaclown',name:'Déjà Clown',cost:5,immediate:true,desc:'Haven`t you seen that clown before?'},
+    {id:'sock',name:'Sock',cost:1,desc:'Sock will return...'},
+    {id:'clownreviveal',name:'Clown Reviveal',cost:2,immediate:true,desc:'The next time you become weak, resuscitate to 200HP but lose everything.'},
+    {id:'diveadvisor',name:'DiveAdvisor',cost:11,desc:'The reefs that you visit have two clown species instead of one. Guessing either is a correct guess. Your trip lasts for seven days.'},
+    {id:'clownmovement',name:'Clown Movement',cost:4,desc:'Clowns adore moving.'},
+    {id:'zipboots',name:'Zip Boots',cost:4,immediate:true,desc:'Skip the next two days.'},
+    {id:'crabtrak',name:'CrabTrak',cost:7,desc:'Hold the scroll mouse button to attract the clown images towards your cursor.'},
+    {id:'clownfiles',name:'The Clown Files',cost:4,immediate:true,desc:'Receive a piece of paper forecasting future clown appearances.'},
+    {id:'lightcarry',name:'Lightcarry',cost:6,desc:'Slow the Triggerfish by 6%, and an additional 10% per empty inventory slot.'},
+  {id:'tradeagreement',name:'Trade Agreement',cost:4,
+desc:'Once per merchant visit, exchange another equipped item for a random item of equal or greater value.'},
+
+{id:'blackpearl',name:'Black Pearl',cost:3,
+desc:'Absorb 10% of incoming damage. When discarded, heal twice the amount of damage absorbed.'},
+
+{id:'counterfeitcoin',name:'Counterfeit Coin',cost:1,immediate:true,
+desc:'Immediately gain 8 Clown Coins. On future merchant visits, there is a 25% chance of being caught and losing all your coins.'},
+
+{id:'suspiciousflippers',name:'Suspicious Flippers',cost:3,
+desc:'The Triggerfish swims 30% slower, but you lose 2 HP every second while diving.'},
+
+{id:'clowningaround',name:'Clowning Around',cost:4,
+desc:'Heal 500 HP when you correctly identify a clown with the Triggerfish within 5m of you.'},
+
+{id:'mantisshrimpbuddy',name:'Mantis Shrimp Buddy',cost:4,
+desc:'Right-click an inspected clown to refocus the image, or right-click the Triggerfish silhouette to punch it 15–20m away. Six-second shared cooldown. One successful punch per day.'},
+
+{id:'blowfishblowout',name:'Blowfish Blowout',cost:3,
+desc:'Sacrifice 250 HP to change the clown species and slow the Triggerfish by 60% for eight seconds. One use per day.'},
+
+{id:'inkinsurance',name:'Ink Insurance',cost:4,
+desc:'An accepted incorrect guess blinds the Triggerfish for the first eight seconds of the next ordinary day.'},
+
+{id:'hermitcrabshell',name:'Hermit Crab Shell',cost:2,immediate:true,
+desc:'Permanently gain an inventory slot that can only accommodate an item with an original price of 3 coins or less.'},
+
+{id:'bluefinbuffs',name:'Bluefin Buffs',cost:4,immediate:true,
+desc:'Immediately heal 700 HP.'},
+
+{id:'candyclown',name:'Candy Clown',cost:1,immediate:true,
+desc:'Immediately heal either 90 HP or 210 HP.'},
+
+{id:'balaclowna',name:'Bala Clowna',cost:10,
+desc:'While equipped, start each day with the Triggerfish 35m farther away.'},
+
+{id:'glovehat',name:'Glove Hat',cost:13,
+desc:'While equipped, start each day with the Triggerfish 45m farther away.'},
   ];
+  // MERCHANT CODEX DATA
+
+window.getClownMerchantItems = () => {
+    return ITEMS.map((item, index) => ({
+        id: item.id,
+        name: item.name,
+        cost: item.cost,
+        desc: item.desc || '',
+        immediate: Boolean(item.immediate),
+        slots: item.immediate ? 0 : (item.slots || 1),
+        addedOrder: index
+    }));
+};
   const hasItem = id => state.inventory.includes(id);
-  const inventoryCapacity=()=>5+state.extraSlots;
+  const ordinaryCapacity = () => 5 + state.extraSlots;
+
+const inventoryCapacity = () =>
+    ordinaryCapacity() + state.exp.hermitSlots;
+
+const slotsFor = id =>
+    ITEMS.find(item => item.id === id)?.slots || 1;
+
+const inventoryUsed = () =>
+    state.inventory.reduce(
+        (total, id) => total + slotsFor(id),
+        0
+    );
+
+const shellEligible = item =>
+    item &&
+    !item.immediate &&
+    item.cost <= 3 &&
+    (item.slots || 1) === 1;
+
+function inventoryFits(ids) {
+    let totalSlots = 0;
+    let normalSlotsRequired = 0;
+
+    for (const id of ids) {
+        const item = ITEMS.find(entry => entry.id === id);
+        const slots = slotsFor(id);
+
+        totalSlots += slots;
+
+        if (!shellEligible(item)) {
+            normalSlotsRequired += slots;
+        }
+    }
+
+    return (
+        totalSlots <= inventoryCapacity() &&
+        normalSlotsRequired <= ordinaryCapacity()
+    );
+}
+
+const fitsItem = item =>
+    inventoryFits([...state.inventory, item.id]);
+  const barrelPool = () => ITEMS.filter(item=>!item.immediate&&!hasItem(item.id)&&fitsItem(item));
   const normalItemPrice=item=>Math.max(0,item.cost-(hasItem('coupon')&&item.cost>=3?1:0));
   const itemPrice=item=>state.frensForLife&&state.frenDiscountId===item.id
     ?Math.max(1,normalItemPrice(item)-2):normalItemPrice(item);
   const permanentMerchantItemBought=id=>
-    (id==='clowninstinct'&&state.clownInstinct)||(id==='frensforlife'&&state.frensForLife)||(id==='bloodorange'&&state.bloodOrange);
+    (id==='clowninstinct'&&state.clownInstinct)||(id==='frensforlife'&&state.frensForLife)||(id==='bloodorange'&&state.bloodOrange)||
+    (id==='catchgame'&&state.exp.catchGame)||(id==='liquidpain'&&state.exp.liquidPain)||
+    (id==='dejaclown'&&state.exp.deja)||(id==='clownreviveal'&&state.exp.revive)||
+    (id==='turtleegg'&&state.exp.turtleHatched) ||
+(id==='counterfeitcoin'&&state.exp.counterfeit) ||
+(id==='hermitcrabshell'&&state.exp.hermitSlots>=2);
+  // === Merchant expansion: shared run state and item effects ===
+  const newExpansionState = () => ({
+    catchGame:false, refreshed:false, liquidPain:false, blindVisits:0,
+    feeds:[], turtleAge:0,turtleHatched:false, diveAge:0, second:'',
+    secondLocation:null, seen:new Set(), deja:false, dejaToday:false,
+    revive:false, skipDays:0, future:new Map(), miniTime:0,
+    miniNext:0, miniSpeed:0, miniLock:0, maskTime:0,
+    crabHeld:false, crabX:0, crabY:0, aim:null, busy:false,
+
+// New merchant expansion
+tradeUsed:false,
+
+pearlAbsorbed:0,
+pearlRemainder:0,
+
+counterfeit:false,
+
+flipperDrain:0,
+
+mantisCooldown:0,
+mantisPunched:false,
+
+blowfishUsed:false,
+blowfishSlow:0,
+originalSpecies:[],
+
+inkPending:false,
+inkRemaining:0,
+
+hermitSlots:0
+  });
+  state.exp = newExpansionState();
+  const answers = () => [state.species,state.exp.second].filter(Boolean);
+  const isCorrect = guess => guess!=null && answers().includes(guess);
+  const matchAnswer = guess => isCorrect(guess)?guess:
+    (answers().find(answer=>similarEnough(guess,answer))||state.species);
+  function removeExpansionItem(id){
+    state.inventory=state.inventory.filter(x=>x!==id);
+    refreshItemEffects();
+  }
+  function acquireEquipment(id){
+    state.inventory.push(id);state.owned.add(id);
+    if(id==='turtleegg')state.exp.turtleAge=0;
+    if(id==='diveadvisor')state.exp.diveAge=0;
+  }
+  function reviveFromHealth(){
+    if(!state.exp.revive||state.specialDay||state.hp>0)return false;
+    state.exp.revive=false;
+    state.inventory=[];changeCoins(-state.coins);
+    refreshItemEffects();
+    state.hp=Math.min(200,MAX_HP);setHp(state.hp);
+    analyticsRunEvent("heal",{amount:state.hp,source:"Clown Reviveal"});
+    merchantItemNotice('CLOWN REVIVEAL — 200 HP. Your loot is gone!');
+    return true;
+  }
+
+  // Effects use the existing game frame loop; no extra animation loop.
+  function expansionSpeed(dt){
+    let factor=state.exp.turtleHatched ? .8 : 1;
+    if (hasItem('suspiciousflippers')) {
+    factor *= 0.7;
+}
+    if(hasItem('lightcarry')){
+      const empty=Math.max(0,inventoryCapacity()-inventoryUsed());
+      factor*=Math.max(.05,1-.06-.10*empty);
+    }
+    if(hasItem('miniaturiser')&&!state.specialDay){
+      const e=state.exp;
+      e.miniTime+=dt;
+      if(e.miniTime>=e.miniLock)factor*=2.1;
+      else {
+        if(e.miniTime>=e.miniNext){
+          e.miniNext=e.miniTime+rand(.7,2.1);
+          e.miniSpeed=pick([0,0,.25,-.4,.6]);
+        }
+        factor*=e.miniSpeed;
+      }
+    }
+    if (state.exp.blowfishSlow > 0) {
+    factor *= 0.4;
+
+    state.exp.blowfishSlow = Math.max(
+        0,
+        state.exp.blowfishSlow - dt
+    );
+}
+if (state.exp.inkRemaining > 0) {
+    factor = 0;
+
+    state.exp.inkRemaining = Math.max(
+        0,
+        state.exp.inkRemaining - dt
+    );
+
+    ui.screen.classList.add(
+        'cr-ink-insurance-active'
+    );
+} else {
+    ui.screen.classList.remove(
+        'cr-ink-insurance-active'
+    );
+}
+    return factor;
+  }
+  function updateExpansionClues(dt){
+    const move=hasItem('clownmovement'), drift=hasItem('triggermask'), pull=hasItem('crabtrak')&&state.exp.crabHeld;
+    if(!move&&!drift&&!pull)return;
+    if(!ui.inspect.hidden)return;
+    for(const c of state.clues){
+      if(move){
+        c.photoTimer-=dt;
+        if(c.photoTimer<=0){
+          const choices=c.photos.filter(img=>img!==c.img);
+          if(choices.length){
+            c.img=pick(choices);c.element.style.backgroundImage='url('+JSON.stringify(c.img)+')';
+          }
+          c.photoTimer=rand(2,7);
+        }
+      }
+      if(drift){
+        c.turnTimer-=dt;
+        if(c.turnTimer<=0){
+          const a=rand(0,Math.PI*2);
+          c.vx=Math.cos(a)*.045;c.vy=Math.sin(a)*.045;c.turnTimer=rand(2,7);
+        }
+        c.x+=c.vx*dt;c.y+=c.vy*dt;
+        if(c.x<.04||c.x>.96)c.vx*=-1;
+        if(c.y<.04||c.y>.96)c.vy*=-1;
+      }
+      if(pull){
+        // Cursor is transformed into coordinates in the panned/zoomed reef.
+        const dx=state.exp.crabX-c.x,dy=state.exp.crabY-c.y;
+        const d=Math.hypot(dx,dy);
+        if(d>.018){const step=Math.min(d-.018,.07*dt);c.x+=dx/d*step;c.y+=dy/d*step;}
+      }
+      if(drift||pull){
+        c.x=Math.max(.04,Math.min(.96,c.x));c.y=Math.max(.04,Math.min(.96,c.y));
+        c.element.style.left=c.x*100+'%';c.element.style.top=c.y*100+'%';
+      }
+    }
+    if(drift||pull)updatePan();
+  }
+  function expansionPointer(event){
+    const r=ui.world.getBoundingClientRect();
+    state.exp.crabX=Math.max(0,Math.min(1,(event.clientX-r.left)/r.width));
+    state.exp.crabY=Math.max(0,Math.min(1,(event.clientY-r.top)/r.height));
+  }
+  ui.reef.addEventListener('pointerdown',event=>{
+    if(event.button!==1||!hasItem('crabtrak')||!merchantToolsAvailable())return;
+    event.preventDefault();state.exp.crabHeld=true;expansionPointer(event);
+  });
+  ui.reef.addEventListener('auxclick',event=>{
+    if(event.button===1&&state.running&&hasItem('crabtrak'))event.preventDefault();
+  });
+  window.addEventListener('pointerup',()=>{state.exp.crabHeld=false;});
+  window.addEventListener('blur',()=>{state.exp.crabHeld=false;});
+
+  // A shared overlay for the laser, turtle, Sock, Déjà Clown and skip sequence.
+  const expansionScene=document.createElement('div');
+  expansionScene.className='cr-expansion-scene';expansionScene.hidden=true;
+  ui.screen.append(expansionScene);
+  const railCross=document.createElement('div');
+  railCross.className='cr-rail-cross';railCross.hidden=true;ui.reef.append(railCross);
+  const railAudio=new Audio('horrormusic/railgun.mp3');railAudio.preload='none';
+  const turtleAudio=new Audio('clownfps/fire.mp3');turtleAudio.preload='none';
+  let expansionGeneration=0;
+  function clearExpansionScene(){
+    ++expansionGeneration;expansionScene.hidden=true;expansionScene.replaceChildren();
+    expansionScene.className='cr-expansion-scene';railCross.hidden=true;
+    railAudio.pause();railAudio.currentTime=0;turtleAudio.pause();
+    expansionScene.onclick=null;
+    state.exp.aim=null;state.exp.crabHeld=false;state.exp.busy=false;
+  }
+  function effectNode(className,text=''){
+    const node=document.createElement('div');node.className=className;node.textContent=text;
+    expansionScene.append(node);return node;
+  }
+  function beginExpansionScene(className){
+    expansionScene.replaceChildren();expansionScene.hidden=false;
+    expansionScene.className='cr-expansion-scene '+className;
+    return ++expansionGeneration;
+  }
+  function effectAlive(g){return state.running&&g===expansionGeneration;}
+  function showDeja(){
+    if(!state.exp.deja||!state.exp.dejaToday)return;
+    const g=beginExpansionScene('cr-deja-scene');
+    effectNode('cr-deja-text','Déjà Clown');
+    setTimeout(()=>{if(effectAlive(g))clearExpansionScene();},2900);
+  }
+  async function hatchTurtle(){
+    const g=beginExpansionScene('cr-turtle-scene');
+    const img=document.createElement('img');img.className='cr-turtle-hatch';
+    img.src='horrormusic/turtle.png';img.alt='Turtle hatched';
+    img.onerror=()=>{img.hidden=true;};expansionScene.append(img);
+    effectNode('cr-turtle-text','Your turtle has hatched!');
+    const deja=state.exp.deja&&state.exp.dejaToday;
+    if(deja){expansionScene.classList.add('cr-deja-scene');effectNode('cr-deja-text','Déjà Clown');}
+    play(turtleAudio);
+    await wait(deja?2900:2200);
+    if(effectAlive(g))clearExpansionScene();
+  }
+  async function sockEscape(){
+    state.exp.busy=true;
+    const g=beginExpansionScene('cr-sock-scene');
+    removeExpansionItem('sock');
+    stopAudio();await wait(3000);
+    if(!effectAlive(g))return;
+    expansionScene.classList.add('cr-sock-fade');await wait(450);
+    if(!effectAlive(g))return;
+    clearExpansionScene();
+    if(state.specialDay){
+      state.active=true;await revealDay(null,0,true);
+    }else{
+      finalDayEscape();
+    }
+  }
+
+  function railClick(event){
+    if(!hasItem('railgun')||!merchantToolsAvailable()||anemoneActive())return false;
+    const r=ui.reef.getBoundingClientRect();
+    const x=(event.clientX-r.left)/r.width,y=(event.clientY-r.top)/r.height;
+    if(x<0||x>1||y<0||y>1)return false;
+    if(state.exp.aim&&Math.hypot((x-state.exp.aim.x)*r.width,(y-state.exp.aim.y)*r.height)<55){
+      fireRailgun();return true;
+    }
+    state.exp.aim={x,y};railCross.style.left=x*100+'%';railCross.style.top=y*100+'%';railCross.hidden=false;
+    return true;
+  }
+  async function fireRailgun(){
+    if(state.exp.busy||!state.exp.aim||!hasItem('railgun'))return;
+    const target=state.exp.aim, reef=ui.reef.getBoundingClientRect();
+    const fish=triggerShadow.getBoundingClientRect();
+    // The blast fills most of the visible reef. An off-screen fish is safe.
+    const hit=triggerShadow.classList.contains('cr-shadow-visible')&&
+      fish.right>reef.left&&fish.left<reef.right&&fish.bottom>reef.top&&fish.top<reef.bottom;
+    state.exp.busy=true;cancelAnimationFrame(state.raf);
+    railCross.hidden=true;state.exp.aim=null;
+    const g=beginExpansionScene('cr-rail-scene');
+    const beam=effectNode('cr-rail-beam');
+    beam.style.left=(reef.left+target.x*reef.width-ui.screen.getBoundingClientRect().left)+'px';
+    beam.style.top=(reef.top+target.y*reef.height-ui.screen.getBoundingClientRect().top)+'px';
+    const musicWasPlaying=!ui.music.paused;
+    const otherSounds=[ui.music,introMusic,musicbox,forebodingMusic,niceMusic,endOfDayMusic,coinSpendSound,
+      anemoneRestoreSound,triggerfishStep1,triggerfishStep2,...evilLaughSounds,catchupSound,...Object.values(sfx)];
+    otherSounds.forEach(a=>a.pause());
+    removeExpansionItem('railgun');updateNewMerchantUI();updateReturnButton();
+    if(hit){
+      state.distanceBonus+=999999-state.distance;state.distance=999999;
+      triggerShadow.classList.remove('cr-shadow-visible');clearTimeout(shadowHideTimer);
+      ui.distance.textContent='999999 m away';
+    }
+    // Audio ends naturally, or use a bounded fallback if the file is absent.
+    const firedAt=performance.now();
+    await new Promise(resolve=>{
+      let done=false;let timer;
+      const finish=()=>{if(done)return;done=true;clearTimeout(timer);
+        railAudio.removeEventListener('ended',finish);railAudio.removeEventListener('error',finish);
+        setTimeout(resolve,Math.max(0,2200-(performance.now()-firedAt)));};
+      railAudio.addEventListener('ended',finish);railAudio.addEventListener('error',finish);
+      timer=setTimeout(finish,30000);
+      railAudio.currentTime=0;
+      railAudio.play().catch(()=>setTimeout(finish,2200));
+    });
+    if(!effectAlive(g))return;
+    clearExpansionScene();state.lastTick=0;
+    if(hit)merchantItemNotice('DIRECT HIT — 999999 m!');
+    else merchantItemNotice('The Triggerfish escaped the blast!');
+    if(musicWasPlaying)play(ui.music,false);
+    updateNewMerchantUI();updateReturnButton();
+    if(state.active)state.raf=requestAnimationFrame(tick);
+  }
+
+  // Schedule ordinary primary species only when the classified files are bought.
+  function prepareClownFiles(){
+    for(let day=state.day+1;day<=49;day++){
+      if(!state.exp.future.has(day))state.exp.future.set(day,pickWeightedSpecies().name);
+    }
+    const counts=new Map();
+    for(let day=state.day+1;day<=49;day++){
+      const name=state.exp.future.get(day);if(name)counts.set(name,(counts.get(name)||0)+1);
+    }
+    const list=[...counts].sort(()=>Math.random()-.5).slice(0,randomInt(3,4));
+    const paper=document.createElement('div');paper.className='cr-files-paper';
+    const title=document.createElement('strong');title.textContent='CLASSIFIED — THE CLOWN FILES';paper.append(title);
+    for(const [name,count] of list){
+      const row=document.createElement('p');row.textContent=name+'  ·  '+count;paper.append(row);
+    }
+    const note=document.createElement('small');note.textContent='Scheduled ordinary days; skips may change counts.';paper.append(note);
+    // The shop remains visible. Click the paper to dismiss it early.
+    const g=beginExpansionScene('cr-files-scene');expansionScene.append(paper);
+    expansionScene.onclick=()=>{if(effectAlive(g))clearExpansionScene();};
+    setTimeout(()=>{if(effectAlive(g))clearExpansionScene();},9000);
+  }
+  async function afterMerchant(){
+    const g=++expansionGeneration;
+    // Day 49's scripted theft and final encounter cannot be bypassed by boots.
+    while(state.exp.skipDays>0&&state.day<48&&effectAlive(g)){
+      state.exp.skipDays--;state.day++;
+      expansionScene.hidden=false;expansionScene.className='cr-expansion-scene cr-zip-scene';
+      for(const label of ['DAY '+state.day,'3','2','1','DIVE!']){
+        expansionScene.replaceChildren();effectNode('cr-zip-text',label);
+        await wait(125);if(!effectAlive(g))return;
+      }
+      state.exp.future.delete(state.day);
+      if(state.day>=state.nextMerchantDay)state.nextMerchantDay=state.day+randomInt(2,3);
+    }
+    if(!effectAlive(g))return;
+    state.exp.skipDays=0;clearExpansionScene();
+    if(state.day===48){finalDayTheft();return;}
+    state.day++;startDay();
+  }
+
+  // Ages count completed playable ordinary days, not duplicate special retries.
+  function completeExpansionDay(){
+    if(!state.specialDay){
+      if(hasItem('diveadvisor'))state.exp.diveAge++;
+      if(hasItem('turtleegg'))state.exp.turtleAge++;
+    }
+  }
+  function beginExpansionDay(){
+    const e=state.exp;
+    e.flipperDrain = 0;
+
+e.mantisCooldown = 0;
+e.mantisPunched = false;
+
+e.blowfishUsed = false;
+e.blowfishSlow = 0;
+e.originalSpecies = [];
+
+e.inkRemaining = 0;
+
+if (!state.specialDay && e.inkPending) {
+    e.inkRemaining = 8;
+    e.inkPending = false;
+}
+
+ui.screen.classList.remove('cr-ink-insurance-active');
+    e.second='';e.secondLocation=null;e.dejaToday=false;e.crabHeld=false;
+    e.miniTime=0;e.miniNext=0;e.miniSpeed=0;e.miniLock=rand(5,10);
+    if(!state.specialDay){
+      if(hasItem('diveadvisor')&&e.diveAge>=7)removeExpansionItem('diveadvisor');
+      for(const feed of e.feeds){heal(40);feed.left--;}
+      e.feeds=e.feeds.filter(feed=>feed.left>0);
+      if(hasItem('sourliquorice'))applyDamage(40,'Sour Liquorice');
+      if(hasItem('turtleegg')&&e.turtleAge>=12){
+        e.turtleHatched=true;removeExpansionItem('turtleegg');
+        // Countdown starts the hatching animation below.
+        e.hatchToday=true;
+      }
+    }
+  }
+
   function chooseFrenDiscount(exclude){
     const choices=state.shopItems.filter(item=>!item.sold&&item.id!==exclude&&normalItemPrice(item)>1&&!permanentMerchantItemBought(item.id)&&!hasItem(item.id));
     // If every remaining item costs 1 coin, it stays at the minimum.
@@ -448,6 +964,11 @@ anemoneHealAmount:50, anemoneSafeUntil:0, anemonePausedDistance:0,
   makeTool('scrapbook','🖼','Use Scrapbook');
   makeTool('thesaurus','Aa','Use The Saurus');
   makeTool('emergencyflare','✷','Use Emergency Flare');
+  makeTool(
+    'blowfishblowout',
+    '🐡',
+    'Blowfish Blowout — 250 HP'
+);
   toolBar.addEventListener('pointermove',event=>event.stopPropagation());
   toolBar.addEventListener('touchmove',event=>event.stopPropagation(),{passive:true});
   function merchantItemNotice(message){
@@ -466,10 +987,111 @@ anemoneHealAmount:50, anemoneSafeUntil:0, anemonePausedDistance:0,
     propTimer=setTimeout(hideMerchantProp,5100);
   }
   function merchantToolsAvailable(){
-    return state.running&&state.active&&!state.inventoryPaused&&!state.shopOpen&&inventoryModal.hidden&&ui.overlay.hidden&&ui.inspect.hidden;
+    return state.running&&state.active&&!state.exp.busy&&!state.inventoryPaused&&!state.shopOpen&&inventoryModal.hidden&&ui.overlay.hidden&&ui.inspect.hidden;
   }
+  function useBlowfishBlowout() {
+    if (
+        !merchantToolsAvailable() ||
+        !hasItem('blowfishblowout') ||
+        state.exp.blowfishUsed ||
+        state.specialDay ||
+        anemoneActive()
+    ) return;
+
+    if (state.hp <= 250) {
+        merchantItemNotice(
+            'Not enough HP to use Blowfish Blowout!'
+        );
+
+        return;
+    }
+
+    const original = [...answers()];
+
+    const choices = available.filter(
+        entry => !original.includes(entry.name)
+    );
+
+    if (choices.length < original.length) return;
+
+    const selected = pick(choices);
+
+    const other = original.length > 1
+        ? pick(
+            choices.filter(
+                entry => entry.name !== selected.name
+            )
+        )
+        : null;
+
+    // Sacrifice exactly 250 HP.
+    state.hp -= 250;
+    setHp(state.hp);
+
+    analyticsRunEvent('damage', {
+        amount: 250,
+        source: 'Blowfish Blowout'
+    });
+
+    state.exp.originalSpecies = original;
+    state.exp.blowfishUsed = true;
+
+    // Temporary slowdown.
+    state.exp.blowfishSlow = 8;
+
+    // Replace the species without resetting the day.
+    state.species = selected.name;
+    state.exp.second = other?.name || '';
+
+    answers().forEach(
+        name => state.exp.seen.add(name)
+    );
+
+    state.encounterLocation =
+        window.clownSurvivealMap
+            ?.sampleLocation(state.species) || null;
+
+    state.exp.secondLocation = other
+        ? window.clownSurvivealMap
+            ?.sampleLocation(other.name) || null
+        : null;
+
+    // Remove information belonging to the old encounter.
+    state.helperAnswers.clear();
+    helperMessage.hidden = true;
+
+    hideMerchantProp();
+
+    ui.inspect.hidden = true;
+
+    // Populate the reef with the replacement species.
+    createClues(
+        selected.imgs,
+        other?.imgs || []
+    );
+
+    refreshItemEffects();
+
+    ui.reef.animate([
+        { opacity: 1 },
+        { opacity: 0.2 },
+        { opacity: 1 }
+    ], {
+        duration: 450
+    });
+
+    merchantItemNotice(
+        'BLOWFISH BLOWOUT! New species encountered.'
+    );
+
+    updateNewMerchantUI();
+} 
   function useMerchantTool(id){
     if(!merchantToolsAvailable()||!hasItem(id))return;
+    if (id === 'blowfishblowout') {
+    useBlowfishBlowout();
+    return;
+}
     if(id==='scrapbook'){
       const imgs=available.find(entry=>entry.name===state.species)?.imgs||[];
       const seen=new Set(state.clues.map(clue=>clue.img));
@@ -480,7 +1102,7 @@ anemoneHealAmount:50, anemoneSafeUntil:0, anemonePausedDistance:0,
       showMerchantProp('photo',photo);
     }else if(id==='thesaurus'){
       const page=document.createElement('div');page.className='cr-saurus-page';
-      page.textContent=state.species.trim().charAt(0).toUpperCase();
+      page.textContent=answers().map(name=>name.trim().charAt(0).toUpperCase()).join(' / ');
       page.setAttribute('aria-label','First letter: '+page.textContent);
       showMerchantProp('saurus',page);
     }else if(id==='emergencyflare'){
@@ -490,96 +1112,71 @@ anemoneHealAmount:50, anemoneSafeUntil:0, anemonePausedDistance:0,
     state.inventory=state.inventory.filter(item=>item!==id);
     refreshItemEffects();
   }
-  // A controlled dropdown is used only while Personal Helper Fren is held.
-  // Unlike native select popups it has a reliable close event on every platform.
-  const helperChoice=document.createElement('div');helperChoice.className='cr-helper-choice';helperChoice.hidden=true;
-  const helperToggle=document.createElement('button');helperToggle.type='button';helperToggle.id='cr-helper-toggle';
-  helperToggle.setAttribute('aria-haspopup','listbox');helperToggle.setAttribute('aria-expanded','false');
-  const helperList=document.createElement('div');helperList.className='cr-helper-list';helperList.id='cr-helper-list';
-  helperList.setAttribute('role','listbox');helperList.setAttribute('aria-label','Choose a clown species');helperList.hidden=true;
-  helperToggle.setAttribute('aria-controls',helperList.id);
-  const helperMessage=document.createElement('div');helperMessage.className='cr-helper-message';helperMessage.hidden=true;
-  helperMessage.setAttribute('role','status');helperChoice.append(helperToggle,helperList);
-  ui.guess.after(helperChoice);ui.guessPanel.append(helperMessage);
-  const guessLabel=ui.guessPanel.querySelector('label[for="cr-guess"]');
-  function showHelperAssessment(){
-    if(!merchantToolsAvailable()||!hasItem('personalhelperfren')||!ui.guess.value)return;
-    const value=ui.guess.value;
-    if(!state.helperAnswers.has(value)){
-      const correct=value===state.species;
-      state.helperAnswers.set(value,Math.random()<.22?!correct:correct);
+  // Personal Helper Fren uses the normal species dropdown.
+
+const helperMessage = document.createElement('div');
+
+helperMessage.className = 'cr-helper-message';
+helperMessage.hidden = true;
+
+helperMessage.setAttribute('role', 'status');
+
+ui.guessPanel.append(helperMessage);
+
+function showHelperAssessment() {
+    if (
+        !merchantToolsAvailable() ||
+        !hasItem('personalhelperfren') ||
+        !ui.guess.value
+    ) {
+        helperMessage.hidden = true;
+        return;
     }
-    const agrees=state.helperAnswers.get(value);
-    helperMessage.textContent=agrees?"Your Personal Helper Friends agrees!":"Your Personal Helper Friend doesn't think that that is correct";
-    helperMessage.classList.toggle('cr-helper-agrees',agrees);helperMessage.hidden=false;
-  }
-  function closeHelperList(assess=false,restoreFocus=false){
-    const wasOpen=!helperList.hidden;
-    helperList.hidden=true;helperToggle.setAttribute('aria-expanded','false');
-    if(restoreFocus)helperToggle.focus();
-    if(assess&&wasOpen)showHelperAssessment();
-  }
-  function syncHelperToggle(){
-    helperToggle.textContent=(ui.guess.selectedOptions[0]?.textContent||ui.guess.value||'Make a Guess')+' ▾';
-    helperToggle.classList.toggle('cr-exact-selected',ui.guess.classList.contains('cr-exact-selected'));
-  }
-  function openHelperList(){
-    if(!merchantToolsAvailable()||!hasItem('personalhelperfren'))return;
-    helperMessage.hidden=true;helperList.replaceChildren();
-    for(const option of ui.guess.options){
-      const choice=document.createElement('button');choice.type='button';choice.textContent=option.textContent;
-      choice.dataset.value=option.value;choice.setAttribute('role','option');
-      choice.setAttribute('aria-selected',String(option.value===ui.guess.value));
-      choice.tabIndex=-1;
-      choice.style.color=option.style.color;choice.style.fontWeight=option.style.fontWeight;
-      choice.classList.toggle('cr-helper-exact',option.classList.contains('cr-exact-hint'));
-      choice.addEventListener('click',()=>{
-        ui.guess.value=option.value;
-        ui.guess.dispatchEvent(new Event('change',{bubbles:true}));
-        syncHelperToggle();closeHelperList(true,true);
-      });
-      helperList.append(choice);
+
+    const value = ui.guess.value;
+
+    if (!state.helperAnswers.has(value)) {
+        const correct = isCorrect(value);
+
+        state.helperAnswers.set(
+            value,
+            Math.random() < 0.22 ? !correct : correct
+        );
     }
-    helperList.hidden=false;helperToggle.setAttribute('aria-expanded','true');
-    const selected=Array.from(helperList.children).find(el=>el.dataset.value===ui.guess.value)||helperList.firstElementChild;
-    selected?.focus({preventScroll:true});selected?.scrollIntoView({block:'nearest'});
-  }
-  helperToggle.addEventListener('click',()=>helperList.hidden?openHelperList():closeHelperList(true,true));
-  helperChoice.addEventListener('keydown',event=>{
-    // Do not submit a guess with the game's global Space hotkey inside this control.
-    event.stopPropagation();
-    if(event.key==='Escape'){event.preventDefault();closeHelperList(true,true);return;}
-    if(event.key==='Tab'&&!helperList.hidden){closeHelperList(true,true);return;}
-    if(helperList.hidden){
-      if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();openHelperList();}
-      return;
-    }
-    const choices=Array.from(helperList.children);const index=choices.indexOf(document.activeElement);
-    let next=index;
-    if(event.key==='ArrowDown')next=Math.min(choices.length-1,index+1);
-    else if(event.key==='ArrowUp')next=Math.max(0,index-1);
-    else if(event.key==='Home')next=0;
-    else if(event.key==='End')next=choices.length-1;
-    else if(event.key.length===1&&!/\s/.test(event.key)){
-      const match=choices.findIndex((el,i)=>i>index&&el.dataset.value.toLowerCase().startsWith(event.key.toLowerCase()));
-      next=match>=0?match:choices.findIndex(el=>el.dataset.value.toLowerCase().startsWith(event.key.toLowerCase()));
-    }else return;
-    if(next>=0&&choices[next]){event.preventDefault();choices[next].focus({preventScroll:true});choices[next].scrollIntoView({block:'nearest'});}
-  });
-  document.addEventListener('pointerdown',event=>{
-    if(!helperList.hidden&&!helperChoice.contains(event.target))closeHelperList(true);
-  });
-  helperChoice.addEventListener('focusout',event=>{
-    if(!helperList.hidden&&event.relatedTarget&&!helperChoice.contains(event.relatedTarget))closeHelperList(true);
-  });
+
+    const agrees = state.helperAnswers.get(value);
+
+    helperMessage.textContent = agrees
+        ? "Your Personal Helper Friend agrees!"
+        : "Your Personal Helper Friend doesn't think that that is correct";
+
+    helperMessage.classList.toggle(
+        'cr-helper-agrees',
+        agrees
+    );
+
+    helperMessage.hidden = false;
+}
   function updateNewMerchantUI(){
-    const useHelper=hasItem('personalhelperfren');
-    ui.guess.hidden=useHelper;helperChoice.hidden=!useHelper;
-    if(guessLabel)guessLabel.htmlFor=useHelper?'cr-helper-toggle':'cr-guess';
-    if(useHelper)syncHelperToggle();
-    const usable=merchantToolsAvailable();
-    if(!usable||!useHelper){closeHelperList(false);helperMessage.hidden=true;}
-    for(const [id,button] of tools)button.hidden=!usable||!hasItem(id);
+    const useHelper = hasItem('personalhelperfren');
+    const usable = merchantToolsAvailable();
+
+    if (!usable || !useHelper) {
+        helperMessage.hidden = true;
+    }
+    for (const [id, button] of tools) {
+    button.hidden = !usable || !hasItem(id);
+
+    if (
+        id === 'blowfishblowout' &&
+        (
+            state.exp.blowfishUsed ||
+            state.specialDay
+        )
+    ) {
+        button.hidden = true;
+    }
+}
     toolBar.hidden=!usable||![...tools.values()].some(button=>!button.hidden);
     const bright=hasItem('bloodlantern')||state.flareActive;
     ui.screen.classList.toggle('cr-full-reef-light',bright);
@@ -595,15 +1192,24 @@ anemoneHealAmount:50, anemoneSafeUntil:0, anemonePausedDistance:0,
   const mapPaper=document.createElement('div');mapPaper.className='cr-countdown-map-paper';
   const mapImage=document.createElement('img');mapImage.src='indopac.jpg';mapImage.alt='Indo-Pacific range clue';mapImage.draggable=false;
   const mapPin=document.createElement('span');mapPin.className='cr-countdown-map-pin';
-  mapPaper.append(mapImage,mapPin);mapProp.append(mapPaper);ui.overlay.append(mapProp);
+  const secondMapPin=mapPin.cloneNode();secondMapPin.hidden=true;
+  const mapHeading=document.createElement('div');mapHeading.className='cr-map-two-heading';mapHeading.hidden=true;
+  mapHeading.textContent='one of these two locations';
+  mapPaper.append(mapImage,mapPin,secondMapPin);mapProp.append(mapHeading,mapPaper);ui.overlay.append(mapProp);
   function openMotmotMap(){
     if(!hasItem('motmotmaps')||!state.encounterLocation)return;
     const [x,y]=state.encounterLocation;
+    const other=state.exp.secondLocation;
     const {mapWidth,mapHeight,extendedWidth}=window.clownSurvivealMap;
-    const paperWidth=x>=mapWidth?extendedWidth:mapWidth;
+    const paperWidth=x>=mapWidth||(other&&other[0]>=mapWidth)?extendedWidth:mapWidth;
     mapPaper.style.aspectRatio=paperWidth+'/'+mapHeight;
     mapImage.style.width=(mapWidth/paperWidth*100)+'%';
     mapPin.style.left=(x/paperWidth*100)+'%';mapPin.style.top=(y/mapHeight*100)+'%';
+    secondMapPin.hidden=!other;mapHeading.hidden=!other;
+    if(other){
+      secondMapPin.style.left=(other[0]/paperWidth*100)+'%';
+      secondMapPin.style.top=(other[1]/mapHeight*100)+'%';
+    }
     mapProp.className='cr-countdown-map';mapProp.hidden=false;void mapProp.offsetWidth;
     mapProp.classList.add('cr-countdown-map-open');
   }
@@ -612,8 +1218,10 @@ anemoneHealAmount:50, anemoneSafeUntil:0, anemonePausedDistance:0,
     else{mapProp.hidden=true;mapProp.className='cr-countdown-map';}
   }
   function clearNewMerchantUI(){
+    ui.screen.classList.remove('cr-ink-insurance-active');
     hideMerchantProp();closeMotmotMap(false);ui.reef.classList.remove('cr-flare-flash');
-    closeHelperList(false);helperMessage.hidden=true;toolBar.hidden=true;
+    helperMessage.hidden = true;
+toolBar.hidden = true;
     clearTimeout(noticeTimer);noticeTimer=null;itemNotice.hidden=true;
   }
 
@@ -683,6 +1291,7 @@ function restoreAnemone() {
     returnButton.hidden = !(
         state.running &&
         state.active &&
+        !state.exp.busy &&
         !state.shopOpen &&
         state.anemoneReturnsRemaining > 0 &&
         !hasItem('mccullockdown') &&
@@ -1055,7 +1664,12 @@ anemoneMessage.style.animation = '';
   }
   function changeCoins(amount){const before=state.coins;state.coins=Math.max(0,state.coins+amount);updateCoins();animateCoinChange(state.coins-before);}
   const coinSpendSound=new Audio('horrormusic/coinspend.mp3');coinSpendSound.preload='auto';
-  function playCoinSpend(){coinSpendSound.pause();coinSpendSound.currentTime=0;coinSpendSound.play().catch(()=>{});}
+  function playCoinSpend(volume = 1) {
+    coinSpendSound.pause();
+    coinSpendSound.currentTime = 0;
+    coinSpendSound.volume = volume;
+    coinSpendSound.play().catch(console.warn);
+}
   let analyticsRunId=null, analyticsRunStarted=0, analyticsDayStarted=0, analyticsLastGuess=null;
   const analyticsRunEvent=(kind,data={})=>{if(analyticsRunId)window.clownAnalytics?.record("surviveal",kind,{...data,session:analyticsRunId,day:state.day,special:!!state.specialDay});};
   function analyticsFinishRun(outcome){if(!analyticsRunId)return;analyticsRunEvent("runEnd",{outcome,durationMs:Math.max(0,Date.now()-analyticsRunStarted)});analyticsRunId=null;}
@@ -1068,16 +1682,33 @@ anemoneMessage.style.animation = '';
       heal(damage);refreshItemEffects();
       return 0;
     }
+    let pearlBlocked = 0;
+let pearlRemainder = state.exp.pearlRemainder;
+
+if (hasItem('blackpearl') && damage > 0) {
+    const absorption = damage * 0.10 + pearlRemainder;
+
+    pearlBlocked = Math.floor(absorption + 0.0000001);
+    pearlRemainder = Math.max(0, absorption - pearlBlocked);
+
+    damage -= pearlBlocked;
+}
     if(damage>0&&state.hp>0&&damage>=state.hp&&hasItem('defibrillator')){
       state.inventory=state.inventory.filter(id=>id!=='defibrillator');
       merchantItemNotice('Defibrillator saved you!');
       refreshItemEffects();
       return 0;
     }
+
+    if (hasItem('blackpearl')) {
+    state.exp.pearlAbsorbed += pearlBlocked;
+    state.exp.pearlRemainder = pearlRemainder;
+}
     const analyticsBefore=state.hp;
     state.hp=Math.max(0,state.hp-damage);
     if(analyticsBefore>state.hp)analyticsRunEvent("damage",{amount:analyticsBefore-state.hp,source:analyticsSource});
     setHp(state.hp);
+    reviveFromHealth();
     return damage;
   }
   function animateHealing(amount){
@@ -1104,9 +1735,18 @@ anemoneMessage.style.animation = '';
   }
   // Equipment pushes the triggerfish away each day for as long as it stays in inventory.
   // These bonuses stack, and discarding equipment removes the bonus immediately.
-  function ownedDistanceBonus(){
-    return (hasItem('gloves')?10:0) + (hasItem('basket')?25:0) + (hasItem('beanie')?4:0) + (hasItem('puppet')?5:0) + (hasItem('csgloves')?state.csGlovesDistance:0) + (hasItem('cursed')?30:0);
-  }
+  function ownedDistanceBonus() {
+    return (
+        (hasItem('gloves') ? 10 : 0) +
+        (hasItem('basket') ? 25 : 0) +
+        (hasItem('beanie') ? 4 : 0) +
+        (hasItem('puppet') ? 5 : 0) +
+        (hasItem('csgloves') ? state.csGlovesDistance : 0) +
+        (hasItem('cursed') ? 30 : 0) +
+        (hasItem('balaclowna') ? 35 : 0) +
+        (hasItem('glovehat') ? 45 : 0)
+    );
+}
   function syncOwnedDistanceBonus(){
     const newBonus=ownedDistanceBonus();
     const difference=newBonus-(state.heldDistanceBonus||0);
@@ -1205,7 +1845,7 @@ if (ui.distance.textContent !== distanceText) {
   }
   // Silhouette clicks are counted only while it is genuinely visible.
   triggerShadow.addEventListener('pointerdown',event=>{
-    if(!state.active||!hasItem('spear')||!triggerShadow.classList.contains('cr-shadow-visible')||!ui.inspect.hidden||!inventoryModal.hidden)return;
+    if(event.button!==0||state.exp.busy||!state.active||!hasItem('spear')||!triggerShadow.classList.contains('cr-shadow-visible')||!ui.inspect.hidden||!inventoryModal.hidden)return;
     event.stopPropagation();event.preventDefault();
     const now=performance.now();
     if(now-state.spearLastClick>1800)state.spearClicks=0;
@@ -1220,6 +1860,39 @@ if (ui.distance.textContent !== distanceText) {
   });
   function applyItem(item){
     switch(item.id){
+      case 'bluefinbuffs':
+    heal(700);
+    break;
+
+case 'candyclown': {
+    const amount = Math.random() < 0.5 ? 90 : 210;
+
+    heal(amount);
+    break;
+}
+
+case 'counterfeitcoin':
+    changeCoins(8);
+    state.exp.counterfeit = true;
+    break;
+
+case 'hermitcrabshell':
+    state.exp.hermitSlots++;
+    break;
+      case 'phytofeed':heal(150);break;
+      case 'zoofeed':state.exp.feeds.push({left:4});break;
+      case 'catchgame':state.exp.catchGame=true;break;
+      case 'liquidpain':{
+        state.exp.liquidPain=true;
+        const lost=Math.max(0,state.hp-1);state.hp=1;setHp(state.hp);
+        if(lost)analyticsRunEvent("damage",{amount:lost,source:"Liquid Pain"});
+        break;
+      }
+      case 'blindfold':state.exp.blindVisits+=2;changeCoins(11);break;
+      case 'dejaclown':state.exp.deja=true;break;
+      case 'clownreviveal':state.exp.revive=true;break;
+      case 'zipboots':state.exp.skipDays+=2;break;
+      case 'clownfiles':prepareClownFiles();break;
       case 'clowninstinct': state.clownInstinct=true;restoreAnemone();break;
       case 'frensforlife': state.frensForLife=true;chooseFrenDiscount(item.id);break;
       case 'bloodorange': state.bloodOrange=true;heal(MAX_HP);break;
@@ -1266,16 +1939,18 @@ case 'anemonesupport':
       case 'kash':changeCoins(randomInt(0,4));heal(randomInt(10,200));break;
       case 'beans':state.mungNextDay=true;break;
       case 'barrel':{
-        const pool=ITEMS.filter(x=>!x.immediate&&!hasItem(x.id));
-        if(pool.length&&state.inventory.length<inventoryCapacity()){
-          const reward=pick(pool);state.inventory.push(reward.id);state.owned.add(reward.id);
-        }
+        const pool=barrelPool().filter(x=>!permanentMerchantItemBought(x.id));
+        if(pool.length)acquireEquipment(pick(pool).id);
         break;
       }
     }
     refreshItemEffects();
   }
   function refreshItemEffects(){
+    if (!hasItem('blackpearl')) {
+    state.exp.pearlAbsorbed = 0;
+    state.exp.pearlRemainder = 0;
+}
     updateReturnButton();
     // Cursed Gloves' maximum-HP penalty lasts only while equipped.
     const penalty=hasItem('cursed')?2000:0;
@@ -1294,7 +1969,10 @@ case 'anemonesupport':
     ui.screen.classList.toggle('cr-morpho',state.day%7===0&&state.day!==49&&!hasItem('reefheal')&&hasItem('sketchygoggles'));
     if(state.specialDay)ui.screen.classList.remove('cr-monochrome','cr-morpho');
     for(const clue of state.clues) if(clue.element)clue.element.classList.toggle('cr-clue-glow',hasItem('helmet'));
-    triggerShadow.classList.toggle('cr-spear-target',hasItem('spear'));
+    triggerShadow.classList.toggle(
+    'cr-spear-target',
+    hasItem('spear') || hasItem('mantisshrimpbuddy')
+);  
     updateLantern();
     refreshSpeciesHints();
     updateNewMerchantUI();
@@ -1306,14 +1984,15 @@ case 'anemonesupport':
     const exactHints=new Set();
     const mark=(name,symbol)=>{if(name&&name!==undefined)hints.set(name,symbol);};
     if(hasItem('book')){
-      mark(correct,'★');
-      const others=available.map(x=>x.name).filter(x=>x!==correct).sort(()=>Math.random()-.5).slice(0,9);
+      answers().forEach(name=>mark(name,'★'));
+      const others=available.map(x=>x.name).filter(x=>!answers().includes(x)).sort(()=>Math.random()-.5).slice(0,10-answers().length);
       others.forEach(name=>mark(name,'★'));
     }
     if(hasItem('clyde')){
-      const others=available.map(x=>x.name).filter(x=>x!==correct&&!hints.has(x)).sort(()=>Math.random()-.5).slice(0,7);
+      const others=available.map(x=>x.name).filter(x=>!answers().includes(x)&&!hints.has(x)).sort(()=>Math.random()-.5).slice(0,7);
       others.forEach(name=>mark(name,'✖'));
     }
+    for(const correct of answers()){
     const lower=correct.toLowerCase();
     const exact=(condition)=>{if(condition){mark(correct,'★');exactHints.add(correct);}};
     exact(hasItem('saddle')&&['ephippium','polymnus','sebae','annamensis','laticlavius'].some(x=>lower.includes(x)));
@@ -1322,6 +2001,7 @@ case 'anemonesupport':
     exact(hasItem('ketchup')&&['barberi','frenatus','melanopus','ephippium','rubrocinctus'].some(x=>lower.includes(x)));
     exact(hasItem('skunkspray')&&['akallopisos','pacificus','perideraion','sandarancinos'].some(x=>lower.includes(x)));
     exact(hasItem('orb')&&['chrysopterus','maohiensis'].some(x=>lower.includes(x)));
+    }
     for(const option of ui.guess.options){
       const symbol=hints.get(option.value);
       option.textContent=(symbol?symbol+' ':'')+option.value;
@@ -1340,10 +2020,80 @@ case 'anemonesupport':
     }
     updateFamilyHintVisibility();
   }
+  function tradeChoices(id) {
+    const original = ITEMS.find(item => item.id === id);
+
+    if (!original || id === 'tradeagreement') {
+        return [];
+    }
+
+    const remaining = state.inventory.filter(
+        entry => entry !== id
+    );
+
+    return ITEMS.filter(item =>
+        !item.immediate &&
+        item.id !== id &&
+        !hasItem(item.id) &&
+        !permanentMerchantItemBought(item.id) &&
+        item.cost >= original.cost &&
+        inventoryFits([...remaining, item.id])
+    );
+}
+
+function exchangeMerchantItem(id) {
+    if (
+        !state.shopOpen ||
+        state.active ||
+        shopPurchaseAnimating ||
+        !hasItem('tradeagreement') ||
+        !hasItem(id) ||
+        state.exp.tradeUsed
+    ) return;
+
+    const choices = tradeChoices(id);
+
+    if (!choices.length) return;
+
+    const original = ITEMS.find(item => item.id === id);
+    const replacement = pick(choices);
+
+    state.exp.tradeUsed = true;
+
+    state.inventory = state.inventory.filter(
+        entry => entry !== id
+    );
+
+    refreshItemEffects();
+
+    acquireEquipment(replacement.id);
+    applyItem(replacement);
+
+    playCoinSpend();
+
+    renderInventory();
+    renderShop();
+
+    merchantItemNotice(
+        `${original.name} traded for ${replacement.name}!`
+    );
+}
   function renderInventory(){
     inventoryModal.replaceChildren();
     const panel=document.createElement('div');panel.className='cr-shop-panel';
-    const heading=document.createElement('h2');heading.textContent=`Your Inventory (${state.inventory.length}/${inventoryCapacity()})`;panel.append(heading);
+    const heading=document.createElement('h2');heading.textContent=`Your Inventory (${inventoryUsed()}/${inventoryCapacity()})`;panel.append(heading);
+    if (state.exp.hermitSlots > 0) {
+    const shellInfo = document.createElement('p');
+
+    shellInfo.className = 'cr-shell-info';
+
+    shellInfo.textContent =
+        `🐚 ${state.exp.hermitSlots} restricted inventory ` +
+        `slot${state.exp.hermitSlots === 1 ? '' : 's'} ` +
+        `for items worth 3 coins or less.`;
+
+    panel.append(shellInfo);
+}
     const grid=document.createElement('div');grid.className='cr-inventory-grid';
     for(const id of state.inventory){
       const item=ITEMS.find(x=>x.id===id);
@@ -1363,15 +2113,67 @@ if (!canDiscard) {
 }
       discard.onclick=()=>{
     if (state.active) return;
-        const refund=hasItem('pricetag')?Math.max(0,item.cost-1):0;
-        state.inventory=state.inventory.filter(x=>x!==id);
+        const refund = hasItem('pricetag')
+    ? Math.max(0, item.cost - 1)
+    : 0;
+
+const pearlHealing = id === 'blackpearl'
+    ? state.exp.pearlAbsorbed * 2
+    : 0;
+
+state.inventory = state.inventory.filter(x => x !== id);
+
+if (pearlHealing > 0) {
+    heal(pearlHealing);
+
+    merchantItemNotice(
+        `Black Pearl released ${pearlHealing} HP!`
+    );
+}
         if(refund)changeCoins(refund);
         refreshItemEffects();
         if(state.shopOpen && !shopPurchaseAnimating)renderShop();
         renderInventory();
       };
-      card.append(name,itemArtwork(item),itemDescription(item),discard);
-      grid.append(card);
+      if(id==='railgun')name.textContent+=' (2 slots)';
+      if (id === 'blackpearl') {
+    name.textContent +=
+        ` · ${state.exp.pearlAbsorbed * 2} HP stored`;
+}
+      if(id==='turtleegg')name.textContent+=' · '+Math.max(0,12-state.exp.turtleAge)+' days left';
+      if(id==='diveadvisor')name.textContent+=' · '+Math.max(0,7-state.exp.diveAge)+' days left';
+      card.append(
+    name,
+    itemArtwork(item),
+    itemDescription(item),
+    discard
+);
+
+if (
+    state.shopOpen &&
+    hasItem('tradeagreement') &&
+    id !== 'tradeagreement'
+) {
+    const trade = document.createElement('button');
+
+    trade.type = 'button';
+    trade.className = 'cr-trade-button';
+
+    trade.textContent = state.exp.tradeUsed
+        ? 'Trade already used'
+        : 'Exchange Item';
+
+    trade.disabled =
+        state.exp.tradeUsed ||
+        shopPurchaseAnimating ||
+        tradeChoices(id).length === 0;
+
+    trade.onclick = () => exchangeMerchantItem(id);
+
+    card.append(trade);
+}
+
+grid.append(card);
     }
     if(!state.inventory.length){const p=document.createElement('p');p.textContent='Your inventory is empty.';grid.append(p);}
     panel.append(grid);
@@ -1387,7 +2189,7 @@ if (!canDiscard) {
   }
   invButton.addEventListener('click',()=>{
     // Visibility is the rule: result screen, merchant and active day are all allowed.
-    if(!state.running||invButton.classList.contains('cr-hud-hidden')||inventoryModal.hidden===false)return;
+    if(!state.running||state.exp.busy||invButton.classList.contains('cr-hud-hidden')||inventoryModal.hidden===false)return;
     if(state.active && !state.inventoryPaused){state.inventoryPaused=true;cancelAnimationFrame(state.raf);}
     renderInventory();inventoryModal.hidden=false;updateNewMerchantUI();
   });
@@ -1397,7 +2199,7 @@ if (!canDiscard) {
   function renderShop(){
     merchant.replaceChildren();const panel=document.createElement('div');panel.className='cr-shop-panel';
     const heading=document.createElement('h2');heading.textContent='THE MERCHANT';
-    const wallet=document.createElement('p');wallet.textContent=`You have ${state.coins} Clown Coins · Inventory ${state.inventory.length}/${inventoryCapacity()}`;
+    const wallet=document.createElement('p');wallet.textContent=`You have ${state.coins} Clown Coins · Inventory ${inventoryUsed()}/${inventoryCapacity()}`;
     const grid=document.createElement('div');grid.className='cr-shop-grid';
     for(const item of state.shopItems){
       const card=document.createElement('div');card.className='cr-shop-card';
@@ -1426,17 +2228,17 @@ desc.textContent = item.desc || '';
         cost.append(discount);
       }
       const buy=document.createElement('button');buy.textContent='Buy';
-      buy.disabled=permanentMerchantItemBought(item.id)||hasItem(item.id)||(item.id==='anemonefood'&&state.anemoneFoodBought)||state.coins<itemPrice(item)||((!item.immediate||item.id==='barrel')&&state.inventory.length>=inventoryCapacity())||(item.id==='slot'&&state.extraSlotsBought>=2);
+      buy.disabled=permanentMerchantItemBought(item.id)||hasItem(item.id)||(item.id==='anemonefood'&&state.anemoneFoodBought)||state.coins<itemPrice(item)||((!item.immediate&&!fitsItem(item))||(item.id==='barrel'&&!barrelPool().some(x=>!permanentMerchantItemBought(x.id))))||(item.id==='slot'&&state.extraSlotsBought>=2);
       const art=itemArtwork(item);
       buy.onclick=async()=>{
-        if(item.sold||permanentMerchantItemBought(item.id)||hasItem(item.id)||(item.id==='anemonefood'&&state.anemoneFoodBought)||shopPurchaseAnimating||!state.shopOpen||state.coins<itemPrice(item)||((!item.immediate||item.id==='barrel')&&state.inventory.length>=inventoryCapacity())||(item.id==='slot'&&state.extraSlotsBought>=2))return;
+        if(item.sold||permanentMerchantItemBought(item.id)||hasItem(item.id)||(item.id==='anemonefood'&&state.anemoneFoodBought)||shopPurchaseAnimating||!state.shopOpen||state.coins<itemPrice(item)||((!item.immediate&&!fitsItem(item))||(item.id==='barrel'&&!barrelPool().some(x=>!permanentMerchantItemBought(x.id))))||(item.id==='slot'&&state.extraSlotsBought>=2))return;
         shopPurchaseAnimating=true;
         buy.disabled=true;
         const price=itemPrice(item);
         changeCoins(-price);
         analyticsRunEvent("purchase",{item:item.name,price});
         playCoinSpend();
-        if(!item.immediate){state.inventory.push(item.id);state.owned.add(item.id);}
+        if(!item.immediate)acquireEquipment(item.id);
         applyItem(item);
         if(state.hp<=0){endRun('health');return;}
         item.sold=true;
@@ -1456,20 +2258,23 @@ desc.textContent = item.desc || '';
         merchant.classList.remove('cr-shop-exit');
         ui.screen.classList.remove('cr-shop-hud');
         state.shopOpen=false;
-        state.day++;
-        startDay();
+        afterMerchant();
       },290);
     };
-    panel.append(heading,wallet,grid,leave);merchant.append(panel);
+    if(state.exp.catchGame){
+      const refresh=document.createElement('button');refresh.className='cr-shop-close';
+      refresh.textContent=state.exp.refreshed?'Shop already refreshed':'Refresh shop — 1 coin';
+      refresh.disabled=state.exp.refreshed||state.coins<1;
+      refresh.onclick=()=>{
+        if(shopPurchaseAnimating||!state.shopOpen||state.exp.refreshed||state.coins<1)return;
+        state.exp.refreshed=true;changeCoins(-1);playCoinSpend();rollExpansionShop();
+      };
+      panel.append(heading,wallet,grid,refresh,leave);
+    }else panel.append(heading,wallet,grid,leave);
+    merchant.append(panel);
     const merchantArt=document.createElement('img');merchantArt.className='cr-merchant-art';merchantArt.src='horrormusic/merchant.png';merchantArt.alt='';merchantArt.draggable=false;merchant.append(merchantArt);
   }
-  function openShop(){
-    hideFamilyHint();
-    state.shopOpen=true;shopPurchaseAnimating=false;inventoryModal.hidden=true;
-    setGameHudVisible(true);
-    ui.screen.classList.add('cr-shop-hud');
-    playCoinSpend();
-    fadeEndOfDayMusic(0.035,900);
+  function rollExpansionShop(){
     const eligible = ITEMS.filter(item => {
     if (hasItem(item.id)||permanentMerchantItemBought(item.id)) return false;
     if (item.id==='anemonefood'&&state.anemoneFoodBought) return false;
@@ -1479,10 +2284,7 @@ desc.textContent = item.desc || '';
 
     if (
         item.id === 'barrel' &&
-        !ITEMS.some(other =>
-            !other.immediate &&
-            !hasItem(other.id)
-        )
+        !barrelPool().some(other=>!permanentMerchantItemBought(other.id))
     ) return false;
 
     // Anemone Bud only appears when restoration is needed.
@@ -1501,6 +2303,31 @@ desc.textContent = item.desc || '';
 });
     for(let i=eligible.length-1;i>0;i--){const j=randomInt(0,i);[eligible[i],eligible[j]]=[eligible[j],eligible[i]];}
     state.shopItems=eligible.slice(0,3).map(item=>({...item,sold:false}));chooseFrenDiscount();renderShop();
+  }
+  function openShop(){
+    if(state.exp.blindVisits>0){
+      state.exp.blindVisits--;state.nextMerchantDay=state.day+randomInt(2,3);
+      merchantItemNotice('Blindfold: missed a merchant visit ('+state.exp.blindVisits+' left)');
+      state.day++;startDay();return;
+    }
+    hideFamilyHint();
+    state.shopOpen=true;shopPurchaseAnimating=false;inventoryModal.hidden=true;
+    state.exp.tradeUsed = false;
+
+if (state.exp.counterfeit && Math.random() < 0.25) {
+    state.exp.counterfeit = false;
+
+    changeCoins(-state.coins);
+
+    merchantItemNotice(
+        'COUNTERFEIT COINS DISCOVERED! All your coins have been confiscated.'
+    );
+}
+    setGameHudVisible(true);
+    ui.screen.classList.add('cr-shop-hud');
+    playCoinSpend(0.5);
+fadeEndOfDayMusic(0.035,900);
+    state.exp.refreshed=false;rollExpansionShop();
     merchant.classList.remove('cr-shop-enter','cr-shop-exit');
     merchant.hidden=false;
     void merchant.offsetWidth;
@@ -1572,6 +2399,7 @@ desc.textContent = item.desc || '';
     startDay();
   }
   function stopAudio() {
+    stopCountdownSound();
     [...evilLaughSounds,catchupSound].forEach(a=>{a.pause();a.currentTime=0;});
     ui.screen.style.setProperty('--cr-danger', '0');
     ui.music.pause(); ui.music.currentTime=0;
@@ -1590,6 +2418,9 @@ desc.textContent = item.desc || '';
     ui.countdown.hidden = which !== 'countdown';
     ui.result.hidden = which !== 'result';
     ui.death.hidden = which !== 'death';
+    if (which === 'death') {
+    startGameEndMusic();
+}
     if(which&&which!=='countdown')clearNewMerchantUI();
   }
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -1671,8 +2502,16 @@ async function fadeFromBlack() {
   let mapEncounters=[];
   function recordMapEncounter(guess){
     if(!state.species)return;
-    mapEncounters.push({day:state.day,special:!!state.specialDay,answer:state.species,
-      guess:guess===null||guess==='No guess'?null:guess,image:state.clues[0]?.img,actualLocation:state.encounterLocation});
+    const correct=isCorrect(guess);
+    const answer=correct?guess:state.species;
+    const second=state.exp.second;
+    const actualLocation=answer===second?state.exp.secondLocation:state.encounterLocation;
+    const image=state.clues.find(c=>c.species===answer)?.img||state.clues[0]?.img;
+    mapEncounters.push({day:state.day,special:!!state.specialDay,answer,
+      guess:guess===null||guess==='No guess'?null:guess,image,actualLocation,
+      alternateAnswer:!correct&&second?second:null,
+      alternateLocation:!correct&&second?state.exp.secondLocation:null,
+      alternateImage:!correct&&second?state.clues.find(c=>c.species===second)?.img:null});
   }
   function renderRunMap() {
     try {
@@ -1777,18 +2616,57 @@ const weights = available.map(species => {
     };
     return matches(a,guess) || matches(b,answer);
   }
+  let countdownFadeTimer = null;
+
+function stopCountdownSound() {
+    clearInterval(countdownFadeTimer);
+    countdownFadeTimer = null;
+
+    sfx.countdown.pause();
+    sfx.countdown.currentTime = 0;
+    sfx.countdown.volume = 1;
+}
+
+function playCountdownSound() {
+    stopCountdownSound();
+
+    const sound = sfx.countdown;
+    play(sound);
+
+    countdownFadeTimer = setInterval(() => {
+        if (sound.ended || !state.running) {
+            stopCountdownSound();
+            return;
+        }
+
+        // Fade during the final second of the audio.
+        if (Number.isFinite(sound.duration)) {
+            const remaining = sound.duration - sound.currentTime;
+
+            sound.volume = Math.max(
+                0,
+                Math.min(1, remaining / 1.0)
+            );
+        }
+    }, 30);
+}
   function countdown() {
     return new Promise(resolve => {
         setOverlay('countdown');
-        play(sfx.countdown);
+        playCountdownSound();
         openMotmotMap();
+        if(state.exp.hatchToday){state.exp.hatchToday=false;hatchTurtle();}
+        else showDeja();
 
         let i = 3;
 
         // Displays a number or DIVE! with a heavy impact animation
         function showCountdown(text) {
             ui.countdown.textContent = text;
-            if(text==='DIVE!')closeMotmotMap(true);
+            if (text === 'DIVE!') {
+    closeMotmotMap(true);
+    playEvilLaugh();
+}
 
             // Red letters for DIVE!
             ui.countdown.classList.toggle(
@@ -1843,15 +2721,18 @@ function configureMusic() {
     ui.music.volume = 0;
     ui.music.currentTime = 0;
 }
-  function createClues(imgs) {
+  function createClues(imgs,secondImgs=[]) {
     ui.markers.replaceChildren(); state.clues=[]; state.inspected.clear();
     const count=state.day===49?3:(5+Math.floor(Math.random()*3))*(hasItem('bait')?2:1);
     const netCenterX=rand(.22,.78),netCenterY=rand(.30,.78);
-    for (let i=0;i<count;i++) {
+    for (let i=0;i<count*(secondImgs.length?2:1);i++) {
+      const secondary=i>=count;
+      const photos=secondary?secondImgs:imgs;
+      const species=secondary?state.exp.second:state.species;
       const net=hasItem('fishnet');
       const x=net?Math.max(.08,Math.min(.92,netCenterX+rand(-.12,.12))):rand(.08,.92);
       const y=net?Math.max(.12,Math.min(.92,netCenterY+rand(-.10,.10))):(Math.random()<.88?rand(.53,.92):rand(.12,.46));
-      const clue={x,y,img:pick(imgs),cropX:rand(10,90),cropY:rand(10,90),index:i,flipped:Math.random()<.46,fullView:hasItem('hat')&&i%2===0};
+      const clue={x,y,img:pick(photos),photos,species,photoTimer:rand(2,7),turnTimer:0,vx:0,vy:0,cropX:rand(10,90),cropY:rand(10,90),index:i,flipped:Math.random()<.46,fullView:hasItem('hat')&&i%2===0};
       state.clues.push(clue);
       const button=document.createElement('button');
       button.type='button'; button.className='cr-clue'; button.style.left=`${x*100}%`; button.style.top=`${y*100}%`;
@@ -1868,16 +2749,21 @@ function configureMusic() {
   }
   function updatePan() {
     // The world is 2x the viewport, so the cursor can scan a panorama in both axes.
-    ui.world.style.transform=`translate(${-state.viewX*50}%, ${-state.viewY*50}%)`;
+    const zoom=hasItem('miniaturiser')?1.45:1;
+    const offset=100-50/zoom;
+    ui.world.style.transformOrigin='0 0';
+    ui.world.style.transform=`scale(${zoom}) translate(${-state.viewX*offset}%, ${-state.viewY*offset}%)`;
     for (const clue of state.clues) {
-      const close = Math.abs(clue.x-state.viewX)<.19 && Math.abs(clue.y-state.viewY)<.21;
+      const centerX=state.viewX*offset/100+.25/zoom;
+      const centerY=state.viewY*offset/100+.25/zoom;
+      const close = zoom===1?Math.abs(clue.x-state.viewX)<.19&&Math.abs(clue.y-state.viewY)<.21:Math.abs(clue.x-centerX)<.23/zoom&&Math.abs(clue.y-centerY)<.24/zoom;
       clue.element.classList.toggle('cr-clue-visible',close);
       clue.element.tabIndex=close?0:-1;
       clue.element.setAttribute('aria-hidden',String(!close));
     }
   }
   function inspectClue(clue) {
-    if (!state.active) return;
+    if (!state.active || state.exp.busy) return;
     const firstTime=!state.inspected.has(clue.index);
     state.inspected.add(clue.index);
     if(firstTime&&hasItem('treasure')&&Math.random()<0.3)changeCoins(1);
@@ -1890,6 +2776,116 @@ function configureMusic() {
     updateLantern();updateNewMerchantUI();
     ui.flashlight.style.setProperty('--fx','50%'); ui.flashlight.style.setProperty('--fy','50%');
   }
+  function useMantisShrimp(event) {
+    if (
+        !hasItem('mantisshrimpbuddy') ||
+        !state.active ||
+        state.exp.busy ||
+        state.inventoryPaused ||
+        anemoneActive()
+    ) return false;
+
+    const target = event.target;
+
+    const inspecting =
+        !ui.inspect.hidden &&
+        ui.inspectImage.contains(target);
+
+    const targetingFish =
+        ui.inspect.hidden &&
+        triggerShadow.contains(target) &&
+        triggerShadow.classList.contains(
+            'cr-shadow-visible'
+        );
+
+    if (!inspecting && !targetingFish) {
+        return false;
+    }
+
+    // Reserve the right-click for the shrimp ability.
+    if (state.exp.mantisCooldown > 0) {
+        merchantItemNotice(
+            `Mantis Shrimp ready in ` +
+            `${Math.ceil(state.exp.mantisCooldown)}s`
+        );
+
+        return true;
+    }
+
+    if (targetingFish) {
+        if (state.exp.mantisPunched) {
+            merchantItemNotice(
+                'Mantis Shrimp has already punched today!'
+            );
+
+            return true;
+        }
+
+        const knockback = randomInt(15, 20);
+
+        state.distanceBonus += knockback;
+        state.distance += knockback;
+
+        state.exp.mantisPunched = true;
+        state.exp.mantisCooldown = 6;
+
+        ui.distance.textContent =
+            `${Math.ceil(state.distance)} m away`;
+
+        triggerShadow.classList.remove(
+            'cr-shadow-visible'
+        );
+
+        clearTimeout(shadowHideTimer);
+
+        ui.reef.animate([
+            { transform: 'translateX(-5px)' },
+            { transform: 'translateX(5px)' },
+            { transform: 'translateX(-3px)' },
+            { transform: 'translateX(0)' }
+        ], {
+            duration: 220
+        });
+
+        merchantItemNotice(
+            `MANTIS PUNCH! +${knockback}m`
+        );
+
+        return true;
+    }
+
+    // Refocus the currently inspected photograph.
+    const oldPosition =
+        ui.inspectImage.style.backgroundPosition;
+
+    const oldX = parseFloat(oldPosition) || 50;
+
+    let newX = randomInt(10, 90);
+
+    if (Math.abs(newX - oldX) < 25) {
+        newX = oldX > 50 ? 15 : 85;
+    }
+
+    const newY = randomInt(10, 90);
+
+    ui.inspectImage.style.backgroundSize = '250%';
+
+    ui.inspectImage.style.backgroundPosition =
+        `${newX}% ${newY}%`;
+
+    ui.inspectImage.animate([
+        { opacity: 0.35 },
+        { opacity: 1 }
+    ], {
+        duration: 240
+    });
+
+    state.exp.mantisCooldown = 6;
+
+    merchantItemNotice('Mantis Shrimp refocused the image!');
+
+    return true;
+}
 
   function updateTriggerShadow(now) {
   if (state.distance >= 7) {
@@ -1950,6 +2946,36 @@ state.nextFrameTime += frameInterval;
     }
     if (!state.lastTick) state.lastTick=now;
     const deltaSeconds = Math.min((now-state.lastTick)/1000, 0.1);
+    state.exp.mantisCooldown = Math.max(
+    0,
+    state.exp.mantisCooldown - deltaSeconds
+);
+    if (hasItem('suspiciousflippers') && !state.specialDay) {
+    state.exp.flipperDrain += deltaSeconds;
+
+    while (state.exp.flipperDrain >= 0.5) {
+        state.exp.flipperDrain -= 0.5;
+
+        applyDamage(1, 'Suspicious Flippers');
+
+        if (state.hp <= 0) {
+            recordMapEncounter(null);
+
+            state.history.push({
+                day: state.day,
+                answer: state.species,
+                guess: null,
+                correct: false,
+                clues: [...state.clues]
+            });
+
+            endRun('health');
+            return;
+        }
+    }
+} else {
+    state.exp.flipperDrain = 0;
+}
     if(hasItem('bloodlantern')&&!state.specialDay){
       state.bloodDrainSeconds+=deltaSeconds;
       while(state.bloodDrainSeconds>=0.18){
@@ -1974,7 +3000,9 @@ state.nextFrameTime += frameInterval;
       play(sfx.jump);
     }
     const decoySpeed=state.decoyDistractedUntil?0.15:state.decoySlowForDay?0.75:1;
-    state.elapsed += deltaSeconds * (!hasItem('ring')&&now < state.speedBoostUntil ? 2 : 1) * (hasItem('bait')?1.1:1) * decoySpeed;
+    state.exp.guessSeconds+=deltaSeconds * (!hasItem('ring')&&now < state.speedBoostUntil ? 2 : 1) * (hasItem('bait')?1.1:1) * decoySpeed;
+    updateExpansionClues(deltaSeconds);
+    state.elapsed = Math.max(0,state.elapsed+deltaSeconds * (!hasItem('ring')&&now < state.speedBoostUntil ? 2 : 1) * (hasItem('bait')?1.1:1) * decoySpeed * expansionSpeed(deltaSeconds));
     state.lastTick=now;
     const rawProgress=state.elapsed/state.catchTime;
     const progress=Math.min(1,rawProgress);
@@ -2142,7 +3170,7 @@ function playTriggerfishStep(sound) {
     setGameHudVisible(false);inventoryModal.hidden=true;
     finaleScene.replaceChildren();finaleScene.hidden=false;
     const pile=document.createElement('div');pile.className='cr-finale-pile';finaleScene.append(pile);
-    const loot=state.inventory.map((id,index)=>{
+    const loot=state.inventory.filter(id=>id!=='sock').map((id,index)=>{
       const img=finaleImage('horrormusic/items/'+id,'cr-finale-loot');
       // Touching/overlapping pile, with deterministic left/right grouping.
       const offset=(index-(state.inventory.length-1)/2)*Math.min(28,140/Math.max(1,state.inventory.length));
@@ -2185,7 +3213,7 @@ await swoop(false,loot.slice(firstCount));
 if(!finaleAlive(generation))return;
 
     // Inventory is actually stolen, not just visually hidden.
-    state.inventory=[];refreshItemEffects();
+    state.inventory=state.inventory.filter(id=>id==='sock');refreshItemEffects();
     const stolenText=finaleText('The Triggerfish stole your Loot');
     await finalePause(150);stolenText.style.opacity='1';
     await finalePause(2100);stolenText.style.opacity='0';
@@ -2246,7 +3274,9 @@ await startDay();
     hideFamilyHint();
     fadeEndOfDayMusic(0, 900);
     state.active=false; cancelAnimationFrame(state.raf);
-    clearNewMerchantUI();
+    clearNewMerchantUI();clearExpansionScene();beginExpansionDay();
+    if(!state.running)return;
+    state.exp.guessSeconds=0;
     state.bloodDrainSeconds=0;state.gobyChecked=false;state.flareActive=false;
     state.helperAnswers.clear();state.encounterLocation=null;
     // Hide the reef before the countdown
@@ -2313,7 +3343,8 @@ if (state.day === 49) {
     if(state.specialDay)state.catchTime=5/.95;
     state.elapsed=0; state.lastTick=0;
     state.heldDistanceBonus=ownedDistanceBonus();
-    state.distanceBonus=state.pendingDistance+(state.mungNextDay?20:0)+state.heldDistanceBonus+state.giftDistanceBonus-(state.bloodOrange?8:0);
+    state.distanceBonus=state.pendingDistance+(state.mungNextDay?20:0)+state.heldDistanceBonus+state.giftDistanceBonus-(state.bloodOrange?8:0)
+      +(state.exp.liquidPain?20:0)+(hasItem('timewarp')?(Math.random()<.5?10:-5):0);
     state.pendingDistance=0;state.mungNextDay=false;state.distance=30+state.distanceBonus;state.startDistance=state.distance;state.stepIndex=0;
     state.viewX=.5; state.viewY=.5; state.guessLockUntil=0; state.speedBoostUntil=0;
     ui.day.textContent=`DAY ${state.day}`; ui.distance.textContent=`${Math.ceil(state.distance)} m away`;
@@ -2321,16 +3352,23 @@ if (state.day === 49) {
     ui.notice.hidden=false;
     ui.inspect.hidden=true; ui.guessPanel.hidden=false; ui.feedback.hidden=true;
     ui.submit.disabled=false;
-    const selected = pickWeightedSpecies();
-state.species = selected.name;
-    if(hasItem('motmotmaps'))state.encounterLocation=window.clownSurvivealMap?.sampleLocation(state.species)||null;
-    createClues(selected.imgs);
+    const scheduled=!state.specialDay&&state.exp.future.get(state.day);
+    const selected=available.find(x=>x.name===scheduled)||pickWeightedSpecies();
+    if(!state.specialDay)state.exp.future.delete(state.day);
+    state.species=selected.name;
+    const other=hasItem('diveadvisor')?pick(available.filter(x=>x.name!==selected.name)):null;
+    state.exp.second=other?.name||'';
+    state.exp.dejaToday=answers().some(name=>state.exp.seen.has(name));
+    answers().forEach(name=>state.exp.seen.add(name));
+    state.encounterLocation=window.clownSurvivealMap?.sampleLocation(state.species)||null;
+    state.exp.secondLocation=other?window.clownSurvivealMap?.sampleLocation(other.name)||null:null;
+    createClues(selected.imgs,other?.imgs||[]);
     ui.guess.value=available[0].name;
     refreshItemEffects();
     if(state.specialDay)ui.screen.classList.remove('cr-monochrome','cr-morpho');
     configureMusic();
 if (!await countdown()) return;
-playEvilLaugh();
+if(hasItem('sock')&&(state.day===49||state.specialDay)){await sockEscape();return;}
 setGameHudVisible(true);
 if (state.day === 1) {
   const world = document.getElementById('cr-world');
@@ -2384,7 +3422,7 @@ state.raf = requestAnimationFrame(tick);
     const multiplier=1+Math.min(6,Math.max(0,inspected-1))*.35;
     return Math.round(base*multiplier);
   }
-  async function revealDay(guess, forcedDamage=null) {
+  async function revealDay(guess, forcedDamage=null, sockSaved=false) {
     stopAnemoneRefuge(false);returnButton.hidden=true;
     if (!state.active) return;
 
@@ -2405,23 +3443,49 @@ state.raf = requestAnimationFrame(tick);
 
     // The accepted-guess sound already plays in submitGuess().
     // Don't play the locked sound over it.
-    let damage=forcedDamage!==null?forcedDamage:(guess===state.species?correctDamage(state.elapsed)*3:similarDamage(state.elapsed,state.inspected.size));
+    const wasCorrect=isCorrect(guess);
+    const acceptedAnswer=matchAnswer(guess);
+    const gameSeconds=state.exp.guessSeconds;
+    let damage=forcedDamage!==null?forcedDamage:(wasCorrect?correctDamage(gameSeconds)*3:similarDamage(gameSeconds,state.inspected.size));
     const before=state.hp;
     const special=!!state.specialDay;
+    if (
+    hasItem('inkinsurance') &&
+    !wasCorrect &&
+    guess !== null &&
+    !special &&
+    !sockSaved
+) {
+    state.exp.inkPending = true;
+}
     // The orb doubles damage from incorrect guesses at its two remembered species.
-    if(guess!==null&&guess!==state.species&&hasItem('orb')&&['chrysopterus','maohiensis'].some(x=>state.species.toLowerCase().includes(x)))damage*=2;
-    damage=applyDamage(damage,forcedDamage!==null?"Pepper spray":guess===state.species?"Correct guess":"Incorrect guess");
+    if(guess!==null&&!wasCorrect&&hasItem('orb')&&['chrysopterus','maohiensis'].some(x=>acceptedAnswer.toLowerCase().includes(x)))damage*=2;
+    if(guess!==null&&!wasCorrect&&hasItem('cuttlefish'))damage*=1.5;
+    damage=applyDamage(damage,forcedDamage!==null?"Pepper spray":wasCorrect?"Correct guess":"Incorrect guess");
+    const actualHealthLost=Math.max(0,before-state.hp);
+    if (wasCorrect && state.hp > 0 && !special) {
+    if (hasItem('cuttlefish')) heal(200);
+
+    if (hasItem('sourliquorice')) heal(125);
+
+    if (
+        hasItem('clowningaround') &&
+        state.distance <= 5
+    ) {
+        heal(500);
+    }
+}
+    completeExpansionDay();
     // End-of-day passive effects apply once per completed day.
-    const actualHealthLost = before - state.hp;
     if(!special){
     if(hasItem('detector')&&Math.random()<.5)changeCoins(1);
     if(state.hp>0&&hasItem('mints')&&Math.random()<.5)heal(65);
     }
     if(special){state.hp=2000;MAX_HP=Math.max(MAX_HP,2000);setHp(state.hp);analyticsRunEvent("heal",{amount:Math.max(0,2000-before)});analyticsRunEvent("specialSurvived");}
     else if(state.hp>0)analyticsRunEvent("daySurvived");
-const wasCorrect = guess !== null && guess === state.species;
-    recordMapEncounter(guess);
-    if(!special)state.history.push({day:state.day,answer:state.species,guess,correct: wasCorrect,healthLost: actualHealthLost,clues:[...state.clues]});
+    if(!sockSaved)recordMapEncounter(guess);
+    if(!special)state.history.push({day:state.day,answer:wasCorrect?guess:state.species,alternateAnswer:state.exp.second,guess,correct:wasCorrect,healthLost:actualHealthLost,clues:[...state.clues]});
+    if(hasItem('diveadvisor')&&state.exp.diveAge>=7)removeExpansionItem('diveadvisor');
     ui.music.pause();
     ui.music.currentTime = 0;
     ui.music.volume = 0;
@@ -2439,8 +3503,31 @@ const wasCorrect = guess !== null && guess === state.species;
     } else {
         fadeEndOfDayMusic(0.5, 1500);
     }
-    $('cr-result-answer').textContent=`It was ${state.species}.`;
-    $('cr-result-guess').textContent=guess===null?'Pepper Spray saved you from the triggerfish.':`Your guess: ${guess}`;
+    const answerText=$('cr-result-answer');
+    answerText.textContent=sockSaved?'Sock returned!':state.exp.second&&!wasCorrect?`It was both ${state.species} and ${state.exp.second}.`:`It was ${wasCorrect?guess:state.species}.`;
+    let otherLabel=$('cr-result-other');
+    if(!otherLabel){otherLabel=document.createElement('p');otherLabel.id='cr-result-other';answerText.after(otherLabel);}
+    otherLabel.hidden=!state.exp.second||!wasCorrect||sockSaved;
+    otherLabel.textContent=otherLabel.hidden?'':`The other species was ${answers().find(name=>name!==guess)}.`;
+    let originalLabel = $('cr-result-original');
+
+if (!originalLabel) {
+    originalLabel = document.createElement('p');
+
+    originalLabel.id = 'cr-result-original';
+
+    otherLabel.after(originalLabel);
+}
+
+originalLabel.hidden =
+    !state.exp.originalSpecies.length ||
+    sockSaved;
+
+originalLabel.textContent = originalLabel.hidden
+    ? ''
+    : `Before Blowfish Blowout, it was ` +
+      `${state.exp.originalSpecies.join(' and ')}.`;
+    $('cr-result-guess').textContent=sockSaved?'The day was skipped.':guess===null?'Pepper Spray saved you from the triggerfish.':`Your guess: ${guess}`;
     $('cr-damage').textContent=special?'+2000HP':`−${damage.toLocaleString()} HP`;
     ui.next.hidden = state.hp <= 0;
     ui.next.disabled = state.hp <= 0;
@@ -2483,17 +3570,17 @@ if (!state.running) return;
     setTimeout(()=>{ui.feedback.hidden=true;},1700);
   }
   function submitGuess() {
-    if (!state.active || Date.now()<state.guessLockUntil) return;
+    if (!state.active || state.exp.busy || state.inventoryPaused || Date.now()<state.guessLockUntil) return;
 
     const guess=ui.guess.value;
     // Suppress accidental same-answer double submissions within 250ms in analytics only.
     const analyticsNow=performance.now();
     if(guess&&(!analyticsLastGuess||analyticsLastGuess.guess!==guess||analyticsNow-analyticsLastGuess.at>=250)){
-      window.clownAnalytics?.guess("surviveal",state.species,guess,analyticsNow-analyticsDayStarted,analyticsRunId);
+      window.clownAnalytics?.guess("surviveal",matchAnswer(guess),guess,analyticsNow-analyticsDayStarted,analyticsRunId);
       analyticsLastGuess={guess,at:analyticsNow};
     }
 
-    if ((state.specialDay && guess!==state.species) || !similarEnough(guess,state.species)) {
+    if ((state.specialDay && !isCorrect(guess)) || !answers().some(answer=>similarEnough(guess,answer))) {
         const safe=anemoneActive();
         const lockout=safe?2000:(hasItem('shield')?0:6000);
         state.guessLockUntil=Date.now()+lockout;
@@ -2564,6 +3651,7 @@ function fadeEndOfDayMusic(targetVolume, duration = 1200) {
     ui.jumpscare.classList.remove('cr-blackout');
   }
   function endRun(reason) {
+    clearExpansionScene();
     stopForebodingMusic();
     stopAnemoneRefuge(false);returnButton.hidden=true;
     hideFamilyHint();
@@ -2680,9 +3768,7 @@ ui.music.pause();
 
   ui.jumpscare.hidden = true;
   ui.jumpscare.classList.remove('cr-blackout');
-          musicbox.currentTime = 0;
-musicbox.volume = 0;
-fadeMusicbox(0.28, 2000);
+          
         }, 3000);
       }, 850);
     } else {
@@ -2697,9 +3783,7 @@ fadeMusicbox(0.28, 2000);
         void ui.death.offsetWidth;
 
         // Start the looping music box.
-        musicbox.currentTime = 0;
-        musicbox.volume = 0;
-        fadeMusicbox(0.28, 2000);
+        
 
         await fadeFromBlack();
     });
@@ -2707,6 +3791,7 @@ fadeMusicbox(0.28, 2000);
   }
   
   function startRun() {
+    clearExpansionScene();state.exp=newExpansionState();
     mapEncounters=[];
     clearNewMerchantUI();
     window.clownSurvivealMap.clear($('cr-run-map'));
@@ -2752,6 +3837,7 @@ playSurvivealIntro(generation).then(completed => {
 });
   }
   function exitRun() {
+    clearExpansionScene();
     clearNewMerchantUI();state.flareActive=false;ui.screen.classList.remove('cr-full-reef-light');
     window.clownSurvivealMap.clear($('cr-run-map'));
     analyticsFinishRun("abandon");
@@ -2788,12 +3874,27 @@ introMusic.volume = 0;
     else{state.day++;startDay();}
   });
   ui.submit.addEventListener('click',submitGuess);
-  ui.guess.addEventListener('change',()=>ui.guess.classList.toggle('cr-exact-selected',ui.guess.selectedOptions[0]?.classList.contains('cr-exact-hint')||false));
+  ui.guess.addEventListener('change', () => {
+
+    ui.guess.classList.toggle(
+        'cr-exact-selected',
+        ui.guess.selectedOptions[0]?.classList.contains(
+            'cr-exact-hint'
+        ) || false
+    );
+
+    showHelperAssessment();
+
+});
+
+ui.guess.addEventListener('blur', () => {
+    showHelperAssessment();
+});
   // Space and right-click lock in the species currently selected in the always-visible dropdown.
   document.addEventListener('keydown', event => {
     if (!state.running || !state.active || event.code !== 'Space' || event.repeat) return;
     const target = event.target;
-    if (target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA'].includes(target.tagName)||target.closest('.cr-helper-choice,.cr-item-tools'))) return;
+    if (target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)||target.closest('.cr-helper-choice,.cr-item-tools'))) return;
     event.preventDefault();
     submitGuess();
   });
@@ -2802,15 +3903,24 @@ introMusic.volume = 0;
     // Keep native controls usable; right-clicking the reef or other game area submits.
     if (event.target instanceof HTMLElement && event.target.closest('select, input, textarea, .cr-helper-choice, .cr-item-tools')) return;
     event.preventDefault();
-    submitGuess();
+
+if (useMantisShrimp(event)) return;
+
+if (
+    ui.reef.contains(event.target) &&
+    railClick(event)
+) return;
+
+submitGuess();
   });
   ui.inspectBack.addEventListener('click',()=>{ui.inspect.hidden=true;updateNewMerchantUI();});
   ui.reef.addEventListener('pointermove',event=>{
-    if (!state.active || !ui.inspect.hidden) return;
+    if (!state.active || state.exp.busy || !ui.inspect.hidden) return;
     const r=ui.reef.getBoundingClientRect();
     state.viewX=Math.max(0,Math.min(1,(event.clientX-r.left)/r.width));
     state.viewY=Math.max(0,Math.min(1,(event.clientY-r.top)/r.height));
     updatePan();
+    if(state.exp.crabHeld)expansionPointer(event);
   });
   ui.inspect.addEventListener('pointermove', event => {
     const r = ui.inspectImage.getBoundingClientRect();
@@ -2828,7 +3938,7 @@ introMusic.volume = 0;
 });
   // Touch users can drag to pan; desktop users can move their pointer.
   ui.reef.addEventListener('touchmove',event=>{
-    if (!state.active || !ui.inspect.hidden || !event.touches[0]) return;
+    if (!state.active || state.exp.busy || !ui.inspect.hidden || !event.touches[0]) return;
     const r=ui.reef.getBoundingClientRect(), t=event.touches[0];
     state.viewX=Math.max(0,Math.min(1,(t.clientX-r.left)/r.width));
     state.viewY=Math.max(0,Math.min(1,(t.clientY-r.top)/r.height));

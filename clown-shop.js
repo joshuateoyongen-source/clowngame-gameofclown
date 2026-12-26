@@ -49,6 +49,7 @@
     let data = {
         cents: 0,
         owned: [],
+        goldCasePurchases: [],
         equipped: "",
         completedLessons: [],
 ownedBackgrounds: ["regular"],
@@ -527,6 +528,108 @@ function renderBackgrounds() {
         }
     }
 
+
+const GOLD_CASE_PRICE = 400;
+const GOLD_CASE_LIMIT = 5;
+const GOLD_CASE_PERIOD = 24 * 60 * 60 * 1000;
+window.goldCaseUnlocked = false;
+
+function getGoldCasePurchases() {
+    const now = Date.now();
+
+    return (data.goldCasePurchases || []).filter(
+        time => now - time < GOLD_CASE_PERIOD
+    );
+}
+
+function getGoldCaseRemaining() {
+    if (window.goldCaseUnlocked) return Infinity;
+
+    return Math.max(
+        0,
+        GOLD_CASE_LIMIT - getGoldCasePurchases().length
+    );
+}
+
+function updateGoldCaseButton() {
+    const button = $("clown-buy-gold-case");
+    const label = $("clown-gold-case-remaining");
+    if (window.goldCaseUnlocked) {
+    button.disabled = false;
+    button.textContent = "Open Gold Case — €400";
+    label.textContent = "Unlimited purchases (Developer Mode)";
+    return;
+}
+
+    const remaining = getGoldCaseRemaining();
+
+    button.disabled = remaining === 0;
+
+    button.textContent = remaining === 0
+        ? "Purchase Limit Reached"
+        : "Open Gold Case — €400";
+
+    label.textContent =
+        remaining + "/5 purchases remaining";
+
+    if (remaining === 0) {
+        const oldest = Math.min(
+            ...getGoldCasePurchases()
+        );
+
+        const nextPurchase = new Date(
+            oldest + GOLD_CASE_PERIOD
+        );
+
+        label.textContent +=
+            " — Next available: " +
+            nextPurchase.toLocaleString();
+    }
+}
+
+function purchaseGoldCase() {
+    const purchases = getGoldCasePurchases();
+
+    if (
+    !window.goldCaseUnlocked &&
+    purchases.length >= GOLD_CASE_LIMIT
+) {
+        alert("You can only open 5 Gold Cases every 24 hours.");
+        return false;
+    }
+
+    const cost = GOLD_CASE_PRICE * 100;
+
+    if (data.cents < cost) {
+        alert("You do not have enough euros!");
+        return false;
+    }
+
+    const previousCents = data.cents;
+    const previousPurchases = data.goldCasePurchases;
+
+    data.cents -= cost;
+
+    data.goldCasePurchases = window.goldCaseUnlocked
+    ? purchases
+    : [...purchases, Date.now()];
+
+    try {
+        save();
+    } catch (error) {
+        data.cents = previousCents;
+        data.goldCasePurchases = previousPurchases;
+
+        alert("Could not save your Gold Case purchase.");
+        return false;
+    }
+
+    updateBalance();
+    updateGoldCaseButton();
+
+    return true;
+}
+
     function openShop() {
         $("home-screen").hidden = true;
         $("clown-shop-screen").hidden = false;
@@ -534,6 +637,7 @@ function renderBackgrounds() {
         renderCosmetics();
 renderBackgrounds();
 renderClowns();
+updateGoldCaseButton();
     }
 
     function closeShop() {
@@ -546,7 +650,34 @@ renderClowns();
         $("clown-shop-clowns").replaceChildren();
     }
 
+    window.unlockGoldCases = function (enabled = true) {
+    window.goldCaseUnlocked = Boolean(enabled);
+
+    updateGoldCaseButton();
+
+    const again = $("cc-again");
+
+    if (
+        again &&
+        again.textContent.includes("Gold Case")
+    ) {
+        again.disabled = getGoldCaseRemaining() === 0;
+
+        again.textContent = again.disabled
+            ? "Gold Case Purchase Limit Reached"
+            : "Open Another Gold Case — €400";
+    }
+
+    console.log(
+        window.goldCaseUnlocked
+            ? "Gold Case purchase limit disabled."
+            : "Gold Case purchase limit restored."
+    );
+};
+
     window.clownShop = {
+        purchaseGoldCase,
+getGoldCaseRemaining,
         earn,
         spend,
         applyNametag,
@@ -584,6 +715,21 @@ renderClowns();
         $("clown-shop-clowns").replaceChildren();
     }
 };
+
+    $("clown-buy-gold-case").onclick = () => {
+    if (!confirm("Open a Gold Case for €400?")) {
+        return;
+    }
+
+    if (window.clownCaseShop.openGoldCase()) {
+        $("clown-shop-screen").hidden = true;
+
+        $("clown-shop-cosmetics").replaceChildren();
+        $("clown-shop-backgrounds").replaceChildren();
+        $("clown-shop-clowns").replaceChildren();
+    }
+};
+
 
     updateBalance();
 applyBackground();

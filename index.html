@@ -62,9 +62,77 @@
       </div>
       <nav id="analytics-tabs" role="tablist" aria-label="Analytics sections"></nav>
       <p id="analytics-status" role="status"></p>
+      <!-- Merchant Codex button -->
+
+<div id="merchant-codex-launch" hidden>
+    <button id="merchant-codex-button" type="button">
+        📖 Merchant Codex
+        <small>Discover all merchant items</small>
+    </button>
+</div>
       <div id="analytics-content"></div>
     </section>
+<!-- Merchant Codex -->
 
+<dialog id="merchant-codex">
+
+    <header class="mc-header">
+
+        <div>
+            <h1>Merchant Codex</h1>
+            <p>The complete Clown Surviveal item collection</p>
+        </div>
+
+        <button id="mc-close" type="button">
+            ✕
+        </button>
+
+    </header>
+
+    <div class="mc-controls">
+
+        <input
+            id="mc-search"
+            type="search"
+            placeholder="Search merchant items..."
+            autocomplete="off"
+        >
+
+        <select id="mc-sort">
+
+            <option value="newest">
+                Newest first
+            </option>
+
+            <option value="oldest">
+                Oldest first
+            </option>
+
+            <option value="cheapest">
+                Lowest price
+            </option>
+
+            <option value="expensive">
+                Highest price
+            </option>
+
+            <option value="alphabetical">
+                Alphabetical
+            </option>
+
+        </select>
+
+    </div>
+
+    <div id="mc-count"></div>
+
+    <div id="mc-items"></div>
+
+    <div class="mc-footer">
+        Clown Surviveal — Merchant Collection
+    </div>
+
+</dialog>
     <section id="play-mode-screen" class="game-container" hidden>
       <h1>Choose Your Game</h1><p>Learn the clownfish, or jump into Free Play.</p>
       <button id="play-mode-beginner" type="button">Clown Beginner</button>
@@ -608,6 +676,26 @@
         Open Crab Case — €35
     </button>
 
+<div id="clown-gold-case-shop">
+
+    <h2>Gold Case</h2>
+
+    <img src="case/goldcase.png"
+         alt="Gold Case"
+         id="clown-gold-case-image">
+
+    <p>Every Clown is a Gold Clown</p>
+
+    <button id="clown-buy-gold-case" type="button">
+        Open Gold Case — €400
+    </button>
+
+    <p id="clown-gold-case-remaining">
+        5/5 purchases remaining
+    </p>
+
+</div>
+
 </div>
 
     <button id="clown-shop-back" type="button">
@@ -624,6 +712,7 @@
     <script src="clown-shop.js"></script>
     <script src="clown-surviveal-map.js"></script>
     <script src="clown-run.js"></script>
+    <script src="merchant-codex.js"></script>
     <script src="clown-beginner.js"></script>
     
 

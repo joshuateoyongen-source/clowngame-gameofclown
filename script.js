@@ -3103,6 +3103,42 @@ const fish = [
         species: "Fuscocaudatus"
     },
     {
+        image: "images/guanu1.jpeg",
+        species: "Guanu"
+    },
+    {
+        image: "images/guanu2.jpeg",
+        species: "Guanu"
+    },
+    {
+        image: "images/guanu3.jpeg",
+        species: "Guanu"
+    },
+    {
+        image: "images/guanu4.jpeg",
+        species: "Guanu"
+    },
+    {
+        image: "images/guanu5.jpeg",
+        species: "Guanu"
+    },
+    {
+        image: "images/guanu6.jpeg",
+        species: "Guanu"
+    },
+    {
+        image: "images/guanu7.jpeg",
+        species: "Guanu"
+    },
+    {
+        image: "images/guanu8.jpeg",
+        species: "Guanu"
+    },
+    {
+        image: "images/guanu9.jpeg",
+        species: "Guanu"
+    },
+    {
         image: "images/japon1.webp",
         species: "Japonicus"
     },
@@ -6915,6 +6951,9 @@ const fish = [
 
 
 
+
+
+
 let shuffledFish = [];
 let currentFishIndex = 0;
 
@@ -7970,6 +8009,31 @@ const clownfishGuide = {
             "Auntie Anna is gay for!"  
             
     },
+
+          "Guanu": {
+        image: "images/guanu5.jpeg",
+
+        scientificName: "Amphiprion guanu",
+
+        description:
+            "Curated by J&J Studios, Amphiprion guanu is a special clown found in the Indian Ocean, from the Maldives to the Andaman and Nicobar Islands. Guanu clowns are elusive in the wild.",
+
+        whitebars: "1 White Bar",
+
+        identificationTips: [
+            "Most of a Guanu clown's body is gray, which is not found in any other clown.",
+            "The belly of Guanu clowns is orange, and their pelvic and anal fins are yellow. This may sometimes resemble Nigripes.",
+            "The juveniles of A. guanu look almost identical to A. ocellaris, but can be told apart by the presence of a blue lining along the white bar, just like in the adults. "
+        ],
+
+        similarSpecies:
+            "Nigripes, Ocellaris, Percula",
+
+        extraNotes:
+            "Guanu it is a fake!"  
+            
+    },
+
 
                    "Laticlavius": {
         image: "images/laticlav28.jpg",

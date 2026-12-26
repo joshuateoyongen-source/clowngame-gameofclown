@@ -35,6 +35,22 @@
     "milii": [[810.5,451.4],[811.4,449.8],[811.7,449.0],[815.1,456.5],[819.0,454.3],[794.1,459.9],[792.9,464.8],[789.8,462.6],[786.6,461.9],[787.4,467.8],[773.0,468.2],[773.3,473.9],[774.8,476.4],[774.8,469.0],[771.7,474.4],[847.3,445.4],[849.3,441.4],[853.9,440.7],[850.8,442.4],[853.4,444.2],[883.3,439.5],[882.7,439.8],[888.1,441.3],[888.6,440.6],[884.0,440.5]],
     "leucokranos": [[810.7,378.2],[811.2,375.8],[808.6,379.5],[809.6,377.4],[816.3,382.4],[942.3,409.1],[937.5,409.0],[946.4,410.5],[942.5,403.0],[938.4,409.2],[926.6,426.5],[927.0,429.1],[924.4,427.3],[927.7,428.7],[924.9,424.8],[1004.0,427.9],[997.7,435.2],[996.6,426.6],[999.2,426.4],[997.9,433.1]],
     "mccullochi": [[993.7,582.5],[993.8,585.0],[993.2,584.1],[993.6,582.0],[994.0,583.3],[993.8,581.5],[991.6,582.7],[991.8,582.0],[992.9,584.6],[992.0,583.1]],
+        "guanu": [
+        [490.0,313.0],
+        [489.0,318.0],
+        [489.0,324.0],
+        [490.0,331.0],
+        [492.0,338.0],
+        [496.0,341.0],
+        [501.0,341.0],
+        [506.0,338.0],
+        [508.0,333.0],
+        [508.0,328.0],
+        [505.0,322.0],
+        [501.0,317.0],
+        [497.0,313.0],
+        [494.0,311.0]
+    ],
     "nigripes": [[451.6,347.9],[451.6,345.9],[450.3,344.7],[449.7,346.9],[449.6,344.9],[449.3,338.6],[447.8,335.8],[445.3,337.7],[448.1,338.3],[445.1,337.2],[450.7,358.0],[449.6,357.3],[449.0,357.6],[449.9,359.3],[448.0,361.5],[447.3,370.7],[450.2,369.4],[448.7,371.1],[446.4,369.3],[448.6,369.6]],
     "omanensis": [[333.2,265.0],[332.5,267.7],[333.8,260.2],[331.5,269.0],[333.9,262.9],[325.3,268.9],[323.7,268.4],[322.4,270.1],[329.4,266.0],[329.2,268.3],[351.9,249.8],[348.6,249.6],[353.0,249.4],[349.5,247.7],[352.5,250.0],[361.4,239.0],[358.9,240.5],[358.9,240.5],[353.7,246.6],[357.5,243.7]],
     "perideraion": [[773.1,309.2],[774.4,306.4],[774.8,305.7],[774.1,306.8],[774.1,307.3],[647.9,369.2],[638.6,367.2],[647.1,371.2],[643.3,372.5],[645.1,371.2],[717.1,419.6],[717.6,418.5],[721.9,429.2],[722.7,427.1],[723.5,424.0],[814.0,394.1],[816.7,397.8],[820.0,389.5],[814.1,391.8],[815.5,390.3],[907.9,469.4],[908.1,474.8],[914.0,470.9],[911.6,466.9],[913.9,466.4],[1002.9,426.0],[1001.7,427.3],[997.7,431.1],[1001.3,426.3],[996.4,430.1],[1050.6,478.2],[1051.3,485.0],[1053.1,484.0],[1049.8,484.2],[1052.6,487.4]],
@@ -60,17 +76,18 @@
     const pictures=new Map(species.map(s=>[key(s.name),s.imgs]));
     return encounters.map((entry,index)=>{
       const guessed=entry.guess && entry.guess!=='No guess';
-      const actual=entry.actualLocation||sample(entry.answer);
-      const correct = guessed &&
-    key(entry.answer) === key(entry.guess);
-
-const guess = guessed && !correct
-    ? sample(entry.guess, actual)
-    : null;
-      const actualImage=entry.image||pictures.get(key(entry.answer))?.[0];
+      const secondCorrect=guessed && entry.alternateAnswer && key(entry.alternateAnswer)===key(entry.guess);
+      const answer=secondCorrect?entry.alternateAnswer:entry.answer;
+      const actual=(secondCorrect?entry.alternateLocation:entry.actualLocation)||sample(answer);
+      const correct=guessed && key(answer)===key(entry.guess);
+      const alternateAnswer=!correct?entry.alternateAnswer:null;
+      const alternate=alternateAnswer?(entry.alternateLocation||sample(alternateAnswer,actual)):null;
+      const guess=guessed&&!correct?sample(entry.guess,actual):null;
+      const actualImage=(secondCorrect?entry.alternateImage:entry.image)||pictures.get(key(answer))?.[0];
+      const alternateImage=entry.alternateImage||pictures.get(key(alternateAnswer))?.[0];
       const guessImage=guessed?pictures.get(key(entry.guess))?.[0]:null;
-      return {...entry,index,actual,guessPoint:guess,actualImage,guessImage,
-        status:!guessed?'missed':key(entry.answer)===key(entry.guess)?'correct':'wrong'};
+      return {...entry,index,answer,actual,alternateAnswer,alternate,alternateImage,guessPoint:guess,actualImage,guessImage,
+        status:!guessed?'missed':correct?'correct':'wrong'};
     });
   }
   const element=(tag,cls,text)=>{
@@ -88,15 +105,22 @@ const guess = guessed && !correct
     if(!container)return;
     clear(container);
     const records=buildRecords(encounters,species);
-    const mapped=records.filter(r=>r.actual);
-    const width=mapped.some(r=>r.actual[0]>=WIDTH||r.guessPoint?.[0]>=WIDTH)?EXTENDED_WIDTH:WIDTH;
+    const mapped=records.filter(r=>r.actual||r.alternate);
+    const width=mapped.some(r=>r.actual?.[0]>=WIDTH||r.alternate?.[0]>=WIDTH||r.guessPoint?.[0]>=WIDTH)?EXTENDED_WIDTH:WIDTH;
     const toolbar=element('div','cr-map-toolbar');
     const label=element('label','cr-map-label','View ');
     const select=element('select','cr-map-select');
     const dayName=r=>r.special?'Special day after Day '+r.day:'Day '+r.day;
     const all=element('option','','All days');all.value='all';select.append(all);
     for(const r of records){
-      const opt=element('option','',dayName(r)+' — '+r.answer);
+      const wrongMark = r.status === 'wrong' ? '❌ ' : '';
+
+const opt = element(
+    'option',
+    '',
+    dayName(r) + ' — ' + wrongMark + r.answer +
+    (r.alternateAnswer ? ' & ' + r.alternateAnswer : '')
+);
       opt.value=String(r.index);select.append(opt);
     }
     label.append(select);
@@ -118,17 +142,13 @@ const guess = guessed && !correct
     const layers=element('div','cr-map-layers');viewport.append(layers);
     const detail=element('div','cr-map-detail','Select a marker or a day to see the species and guess.');
     detail.setAttribute('aria-live','polite');
-    const legend=element('div','cr-map-legend');
-    for(const [cls,txt] of [['actual','Actual clown'],['guess','Your guess'],['correct','Correct guess'],['wrong','Incorrect guess'],['missed','No accepted guess']]){
-      const item=element('span','cr-map-legend-item');
-      item.append(element('i','cr-map-key cr-map-key-'+cls),document.createTextNode(txt));legend.append(item);
-    }
+    
     const note = element(
     'p',
     'cr-map-note',
     'Illustrative range locations, not photo locations.'
 );
-    container.append(toolbar, viewport, legend, note);
+    container.append(toolbar, viewport, note);
     if(!mapped.length)detail.textContent='No clown encounters were recorded.';
     const items=[];
     let selected='all',active=null,scale=1,minScale=1,offsetX=0,offsetY=0,initialized=false,frame=0;
@@ -143,8 +163,15 @@ const guess = guessed && !correct
     active = r.index;
     requestDraw();
 }
-    function marker(r,point,isGuess){
+        function marker(r,point,isGuess){
       const b=element('button','cr-map-marker '+(isGuess?'cr-map-guess':'cr-map-actual')+' cr-map-'+r.status);
+
+      // Keep red outlines on incorrect guesses,
+      // even when the markers are not selected.
+      if(r.status === 'wrong'){
+        b.style.setProperty('border-color', '#ff3333', 'important');
+      }
+
       b.type='button';const name=isGuess?r.guess:r.answer;
       const title=dayName(r)+' · '+(isGuess?'Guessed: ':'Actual: ')+name;
       b.title=title;b.setAttribute('aria-label',title);
@@ -158,9 +185,20 @@ const guess = guessed && !correct
       if(!isGuess)b.append(element('span','cr-map-day-badge',r.special?'S':String(r.day)));
       const nameLabel = element(
     'span',
-    'cr-map-marker-name',
-    name
+    'cr-map-marker-name'
 );
+
+if (isGuess) {
+    const guessPrefix = element(
+        'span',
+        'cr-map-guess-prefix',
+        'your guess: '
+    );
+
+    nameLabel.append(guessPrefix);
+}
+
+nameLabel.append(document.createTextNode(name));
 
 b.append(nameLabel);
       b.addEventListener('click', () => {
@@ -177,11 +215,17 @@ b.append(nameLabel);
       return {node:b,point};
     }
     for(const r of mapped){
-      const line=r.guessPoint?element('div','cr-map-line '+r.status):null;
-      if(line)layers.append(line);
       const guess=r.guessPoint?marker(r,r.guessPoint,true):null;
-      const actual=marker(r,r.actual,false);
-      items.push({r,line,guess,actual});
+      const actual=r.actual?marker(r,r.actual,false):null;
+      const alternate=r.alternate?marker({...r,answer:r.alternateAnswer,actualImage:r.alternateImage},r.alternate,false):null;
+      const links=[];
+      for(const target of [actual,alternate]){
+        if(!target||!guess)continue;
+        const line=element('div','cr-map-line '+r.status);
+        layers.prepend(line);
+        links.push({line,target});
+      }
+      items.push({r,guess,actual,alternate,links});
     }
     function draw() {
     frame = 0;
@@ -209,7 +253,7 @@ b.append(nameLabel);
             selected === 'all' ||
             String(item.r.index) === selected;
 
-        for (const marker of [item.actual, item.guess]) {
+        for (const marker of [item.actual, item.alternate, item.guess]) {
             if (!marker) continue;
 
             const [x, y] = screen(marker.point);
@@ -307,28 +351,16 @@ b.append(nameLabel);
 
     // Connect the adjusted marker positions.
     for (const item of items) {
-        if (!item.line || !item.guess) continue;
-
-        const a = positions.get(item.actual);
-        const b = positions.get(item.guess);
-
-        const visible =
-            selected === 'all' ||
-            String(item.r.index) === selected;
-
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-
-        item.line.hidden = !visible;
-
-        item.line.style.left = a.x + 'px';
-        item.line.style.top = a.y + 'px';
-
-        item.line.style.width =
-            Math.hypot(dx, dy) + 'px';
-
-        item.line.style.transform =
-            'rotate(' + Math.atan2(dy, dx) + 'rad)';
+        for(const {line,target} of item.links){
+            const a=positions.get(target), b=positions.get(item.guess);
+            const visible=selected==='all'||String(item.r.index)===selected;
+            const dx=b.x-a.x, dy=b.y-a.y;
+            line.hidden=!visible;
+            line.style.left=a.x+'px';
+            line.style.top=a.y+'px';
+            line.style.width=Math.hypot(dx,dy)+'px';
+            line.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';
+        }
     }
 }
     function requestDraw(){if(!frame)frame=requestAnimationFrame(draw);}
@@ -476,15 +508,16 @@ function animateMapView(endScale, endX, endY) {
 
     showDetail(r);
 
-    if (!r.actual) {
+    if (!r.actual && !r.alternate) {
         requestDraw();
         return;
     }
 
     const { w, h } = size();
 
-    const p = r.actual;
-    const q = r.guessPoint || p;
+    const points=[r.actual,r.alternate,r.guessPoint].filter(Boolean);
+    const p=[Math.min(...points.map(v=>v[0])),Math.min(...points.map(v=>v[1]))];
+    const q=[Math.max(...points.map(v=>v[0])),Math.max(...points.map(v=>v[1]))];
 
     const nextScale = clamp(
         Math.min(

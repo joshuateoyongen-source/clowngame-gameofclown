@@ -55,6 +55,9 @@ const speciesMap = {
 
     // Special filename
     fusco: "Fuscocaudatus",
+
+    guanu: "Guanu",
+
     japon: "Japonicus",
 
     // Special filename

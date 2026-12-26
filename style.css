@@ -2044,6 +2044,10 @@ body.clown-custom-background #background-fish-container {
 #clown-run-screen .cr-map-marker {position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);width:38px;height:38px;padding:0;margin:0;border-radius:50%;border:2px solid #f2f2f2;background:#151b21;color:#fff;overflow:visible;box-sizing:border-box;box-shadow:0 2px 7px #000c;pointer-events:auto;cursor:pointer;z-index:3;}
 #clown-run-screen .cr-map-marker.cr-map-guess {width:25px;height:25px;border:2px solid #f5b866;z-index:2;}
 #clown-run-screen .cr-map-marker.cr-map-correct {border-color:#51e79a;}
+\/* Both markers on incorrectly guessed days are red */
+#clown-run-screen .cr-map-marker.cr-map-wrong {
+    border-color: #ff3048;
+}
 #clown-run-screen .cr-map-marker.cr-map-missed {width:52px;height:52px;border:3px solid #ff3447;box-shadow:0 0 7px #ff3048,0 0 18px 5px #ff304866;z-index:4;}
 .cr-map-marker-img {position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;pointer-events:none;}
 .cr-map-marker-fallback {color:#fff;font:700 10px system-ui,sans-serif;}
@@ -2253,4 +2257,584 @@ text-shadow:
 @media (max-width:550px) {.cr-item-prop {left:50px;max-width:30%;}.cr-countdown-map {width:29%;min-width:0;}.cr-helper-choice {flex-basis:55%;}}
 @media (prefers-reduced-motion:reduce) {
   .cr-item-prop {animation:none;}.cr-countdown-map-open,.cr-countdown-map-open .cr-countdown-map-paper,.cr-countdown-map-open .cr-countdown-map-pin {animation:none;}.cr-countdown-map-close {opacity:0;animation:none;}.cr-countdown-map-close .cr-countdown-map-paper {animation:none;}#cr-reef.cr-flare-flash::after {animation:none;opacity:0;}
+}
+
+/* Merchant expansion: clue effects, two-pin map and item cinematics */
+.cr-expansion-scene{position:absolute;inset:0;z-index:280;overflow:hidden;pointer-events:none;display:grid;place-items:center}
+.cr-expansion-scene[hidden],.cr-rail-cross[hidden],.cr-map-two-heading[hidden],.cr-countdown-map-pin[hidden],#cr-result-other[hidden]{display:none!important}
+.cr-rail-cross{position:absolute;z-index:30;width:54px;height:54px;transform:translate(-50%,-50%);border:2px solid #95ff70;border-radius:50%;box-shadow:0 0 14px #49ff25;pointer-events:none}
+.cr-rail-cross::before,.cr-rail-cross::after{content:'';position:absolute;left:50%;top:50%;background:#95ff70;transform:translate(-50%,-50%)}
+.cr-rail-cross::before{width:82px;height:2px}.cr-rail-cross::after{width:2px;height:82px}
+.cr-rail-scene,.cr-sock-scene{pointer-events:auto}
+.cr-rail-scene{background:radial-gradient(ellipse,#89ff6e55,transparent 75%)}
+.cr-rail-beam{position:absolute;width:160%;height:clamp(100px,28vh,330px);transform:translate(-50%,-50%) rotate(-14deg);background:linear-gradient(0deg,transparent,#1fff4255 15%,#92ff71 40%,#fff 50%,#92ff71 60%,#1fff4255 85%,transparent);box-shadow:0 0 80px 30px #38ff4e88;animation:cr-rail-burst 2s ease-out both}
+@keyframes cr-rail-burst{0%{opacity:0;scale:1 .05}15%{opacity:1;scale:1 1}40%{opacity:.95}100%{opacity:0;scale:1 .02}}
+.cr-sock-scene{background:white;box-shadow:inset 0 0 140px 40px #ffcf00;animation:cr-sock-flash .4s ease-out both}
+@keyframes cr-sock-flash{from{background:#ffe95c;opacity:.5}to{background:white;opacity:1;box-shadow:none}}
+.cr-sock-fade{transition:opacity .45s;opacity:0}
+.cr-deja-scene{box-shadow:inset 0 0 90px 26px #f44accaa;animation:cr-deja-pulse 1.2s ease-in-out 2}
+.cr-deja-text{color:#ff97e7;font-size:clamp(26px,5vw,65px);font-weight:900;text-shadow:0 0 20px #ff4de5;position:absolute;top:20%;animation:cr-deja-travel 2.9s linear both}
+@keyframes cr-deja-pulse{50%{box-shadow:inset 0 0 145px 55px #bd56ffcc}}
+@keyframes cr-deja-travel{0%{transform:translateX(-100vw);opacity:0}25%,75%{opacity:1}100%{transform:translateX(100vw);opacity:0}}
+.cr-turtle-hatch{position:absolute;top:5%;left:22%;width:min(180px,22vw);animation:cr-turtle-float 2.2s ease-out both}
+.cr-turtle-text{position:absolute;top:24%;color:#b8ff8f;font-size:clamp(18px,3vw,38px);text-shadow:0 2px 12px #123;font-weight:800}
+@keyframes cr-turtle-float{0%{transform:translateY(-25%) rotate(-8deg);opacity:1}100%{transform:translateY(65vh) rotate(8deg);opacity:0}}
+.cr-zip-scene{background:#000;color:white;pointer-events:auto}
+.cr-zip-text{font-size:clamp(52px,12vw,150px);font-weight:900;text-shadow:0 0 30px #41cfff;animation:cr-zip-pass .13s linear both}
+@keyframes cr-zip-pass{from{transform:translateX(-55vw) scale(.5);opacity:.2}50%{transform:translateX(0) scale(1);opacity:1}to{transform:translateX(55vw) scale(1.4);opacity:.1}}
+.cr-files-scene{background:#0008;pointer-events:auto;cursor:pointer}
+.cr-files-paper{background:#e6d0a0;color:#322820;padding:26px 36px;max-width:82%;font:700 clamp(14px,2.1vw,21px)/1.5 monospace;text-align:left;clip-path:polygon(0 2%,8% 0,16% 3%,25% 1%,32% 3%,45% 0,56% 3%,65% 1%,78% 3%,91% 0,100% 2%,99% 98%,89% 96%,81% 100%,70% 97%,60% 99%,50% 97%,37% 100%,25% 96%,15% 99%,0 97%);box-shadow:0 8px 20px #000}
+.cr-files-paper p{margin:9px 0;border-bottom:1px dashed #775e3c}
+.cr-files-paper small{display:block;margin-top:16px;font-weight:400}
+.cr-map-two-heading{font-size:clamp(11px,1.65vw,17px);text-align:center;background:#0b121ddd;color:white;padding:4px;margin-bottom:4px;font-weight:800}
+#cr-result-other{font-size:clamp(12px,1.6vw,18px);opacity:.8;margin:3px 0 10px}
+@media(prefers-reduced-motion:reduce){.cr-rail-beam,.cr-deja-text,.cr-deja-scene,.cr-turtle-hatch,.cr-zip-text,.cr-sock-scene{animation:none}.cr-deja-text{left:35%;}.cr-rail-beam{opacity:.75}}
+
+
+/* Small white label before the guessed clown's name */
+.cr-map-guess-prefix {
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 500;
+    margin-right: 3px;
+}
+
+/* Position the guessed clown's name beside its dot */
+.cr-map-marker.cr-map-guess
+.cr-map-marker-name {
+    left: calc(100% + 8px);
+    top: 50%;
+    transform: translate(-5px, -50%);
+}
+
+.cr-map-marker.cr-map-guess.cr-map-highlight
+.cr-map-marker-name {
+    transform: translate(0, -50%);
+}
+
+/* =====================================
+   CLOWN SURVIVEAL — MERCHANT CODEX
+   ===================================== */
+
+#merchant-codex-launch[hidden],
+#merchant-codex [hidden] {
+    display: none !important;
+}
+
+#merchant-codex-launch {
+    margin: 14px 0;
+}
+
+#merchant-codex-button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    padding: 15px;
+
+    background: linear-gradient(
+        135deg,
+        #30251a,
+        #594021
+    );
+
+    border: 1px solid #c5a15b;
+    border-radius: 12px;
+
+    color: #ffe2a2;
+    font-size: 19px;
+    font-weight: 800;
+
+    cursor: pointer;
+
+    transition:
+        transform .2s,
+        box-shadow .2s,
+        background .2s;
+}
+
+#merchant-codex-button small {
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 400;
+    color: #d1bd99;
+}
+
+#merchant-codex-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 18px #c5a15b44;
+}
+
+#merchant-codex-button:active {
+    transform: scale(.97);
+}
+
+
+/* Main Codex window */
+
+#merchant-codex {
+    box-sizing: border-box;
+
+    width: min(1100px, 94vw);
+    height: min(850px, 90dvh);
+
+    max-width: 94vw;
+    max-height: 90dvh;
+
+    padding: 22px;
+
+    background: #171410;
+    color: #eee7da;
+
+    border: 1px solid #8f7344;
+    border-radius: 18px;
+
+    box-shadow: 0 15px 80px #000a;
+
+    overflow: hidden;
+}
+
+#merchant-codex[open] {
+    display: flex;
+    flex-direction: column;
+
+    animation: mc-open .25s ease-out;
+}
+
+#merchant-codex::backdrop {
+    background: rgba(0, 0, 0, .8);
+}
+
+@keyframes mc-open {
+
+    from {
+        opacity: 0;
+        transform: scale(.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+}
+
+
+/* Header */
+
+.mc-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+
+    padding-bottom: 16px;
+
+    border-bottom: 1px solid #655236;
+}
+
+.mc-header h1 {
+    margin: 0;
+
+    color: #f3d18a;
+    font-size: clamp(24px, 4vw, 36px);
+}
+
+.mc-header p {
+    margin: 5px 0 0;
+
+    color: #b9aa91;
+    font-size: 13px;
+}
+
+#mc-close {
+    flex-shrink: 0;
+
+    width: 40px;
+    height: 40px;
+    padding: 0;
+
+    background: #352b20;
+    color: #e5c58b;
+
+    border: 1px solid #695334;
+    border-radius: 10px;
+
+    font-size: 19px;
+
+    cursor: pointer;
+}
+
+#mc-close:hover {
+    background: #633b32;
+}
+
+
+/* Search and sorting */
+
+.mc-controls {
+    display: flex;
+    gap: 10px;
+
+    margin: 15px 0 10px;
+}
+
+#mc-search,
+#mc-sort {
+    box-sizing: border-box;
+
+    min-width: 0;
+    padding: 11px 13px;
+
+    background: #27221b;
+    color: #f2e4c8;
+
+    border: 1px solid #655236;
+    border-radius: 8px;
+
+    font-size: 14px;
+}
+
+#mc-search {
+    flex: 1;
+}
+
+#mc-sort {
+    width: 180px;
+}
+
+#mc-count {
+    margin-bottom: 12px;
+
+    color: #b7a98f;
+    font-size: 12px;
+}
+
+
+/* Scrollable item collection */
+
+#mc-items {
+    flex: 1;
+    min-height: 0;
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    align-content: start;
+    gap: 12px;
+
+    overflow-y: auto;
+
+    padding: 3px 8px 10px 3px;
+
+    scrollbar-color: #8f7344 #211c16;
+    scrollbar-width: thin;
+}
+
+
+/* Individual item cards */
+
+.mc-item {
+    position: relative;
+
+    display: grid;
+
+    grid-template-columns:
+        65px minmax(0, 1fr) 42px;
+
+    align-items: start;
+    gap: 12px;
+
+    padding: 14px;
+
+    background: linear-gradient(
+        145deg,
+        #2a241c,
+        #211d17
+    );
+
+    border: 1px solid #51432e;
+    border-radius: 10px;
+
+    transition:
+        border-color .2s,
+        background .2s;
+}
+
+.mc-item:hover {
+    border-color: #b89960;
+    background: #332a1e;
+}
+
+
+/* Item artwork */
+
+.mc-artwork {
+    position: relative;
+
+    width: 65px;
+    height: 65px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #171410;
+
+    border: 1px solid #4d402c;
+    border-radius: 9px;
+
+    overflow: hidden;
+}
+
+.mc-artwork img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+}
+
+.mc-artwork-fallback {
+    color: #7d694a;
+    font-size: 30px;
+    font-weight: 800;
+}
+
+
+/* Item information */
+
+.mc-item-details {
+    min-width: 0;
+    text-align: left;
+}
+
+.mc-item-details h3 {
+    margin: 0 0 6px;
+
+    color: #f2dfb6;
+    font-size: 15px;
+    font-weight: 800;
+
+    overflow-wrap: anywhere;
+}
+
+.mc-description {
+    margin: 8px 0 0;
+
+    color: #c9bfae;
+
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+
+/* Item types */
+
+.mc-type {
+    display: inline-block;
+
+    padding: 3px 7px;
+
+    border-radius: 5px;
+
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.mc-immediate {
+    background: #284333;
+    color: #9ee5ae;
+}
+
+.mc-equipped {
+    background: #303a50;
+    color: #afcaff;
+}
+
+
+/* Coin price */
+
+.mc-price {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+
+    color: #f4cf75;
+    font-size: 17px;
+}
+
+.mc-price img {
+    width: 19px;
+    height: 19px;
+
+    object-fit: contain;
+}
+
+
+/* Footer */
+
+.mc-footer {
+    padding-top: 12px;
+
+    border-top: 1px solid #51432e;
+
+    color: #897a63;
+    font-size: 11px;
+    text-align: center;
+}
+
+.mc-empty {
+    grid-column: 1 / -1;
+
+    padding: 30px;
+
+    color: #b7a98f;
+    text-align: center;
+}
+
+
+/* Smaller screens */
+
+@media (max-width: 700px) {
+
+    #merchant-codex {
+        padding: 14px;
+    }
+
+    #mc-items {
+        grid-template-columns: 1fr;
+    }
+
+    .mc-controls {
+        flex-direction: column;
+    }
+
+    #mc-sort {
+        width: 100%;
+    }
+
+    .mc-item {
+        grid-template-columns:
+            55px minmax(0, 1fr) 42px;
+    }
+
+    .mc-artwork {
+        width: 55px;
+        height: 55px;
+    }
+
+}
+
+/* NEW SURVIVEAL MERCHANT ITEMS */
+
+/* Hermit Crab Shell */
+.cr-shell-info {
+    color: #eac69b;
+    font-size: 13px;
+    padding: 8px 12px;
+    border: 1px solid #856747;
+    border-radius: 7px;
+    background: rgba(100, 67, 30, 0.18);
+}
+
+/* Trade Agreement */
+.cr-trade-button {
+    margin-top: 6px;
+    background: #243e32 !important;
+    color: #b8f2ce !important;
+    border: 1px solid #568b70 !important;
+    border-radius: 6px;
+}
+
+.cr-trade-button:hover:not(:disabled) {
+    background: #365d49 !important;
+}
+
+.cr-trade-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* Blowfish Blowout */
+#cr-result-original {
+    color: #bfb3cd;
+    font-size: 13px;
+    margin-top: 8px;
+    font-style: italic;
+}
+
+/* Ink Insurance */
+#clown-run-screen.cr-ink-insurance-active #cr-reef::after,
+#clown-run-screen.cr-ink-insurance-active #cr-inspect::after {
+    content: '';
+
+    position: absolute;
+    inset: 0;
+
+    pointer-events: none;
+    z-index: 10;
+
+    background: radial-gradient(
+        ellipse at center,
+        transparent 45%,
+        rgba(75, 15, 110, 0.18) 70%,
+        rgba(48, 0, 80, 0.55) 100%
+    );
+
+    animation: cr-ink-pulse 2s ease-in-out infinite;
+}
+
+@keyframes cr-ink-pulse {
+    0%, 100% {
+        opacity: 0.65;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+#clown-gold-case-shop {
+    margin: 35px auto;
+    text-align: center;
+}
+
+#clown-gold-case-image {
+    display: block;
+    width: 220px;
+    max-width: 75%;
+    height: 180px;
+    object-fit: contain;
+    margin: 15px auto;
+}
+
+#clown-buy-gold-case {
+    padding: 12px 22px;
+    font-weight: bold;
+    color: #352500;
+    background: linear-gradient(
+        135deg, #fff2a0, #ffd700, #c99700
+    );
+    border: 2px solid #ffe680;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+#clown-buy-gold-case:hover {
+    filter: brightness(1.15);
+}
+
+#clown-buy-gold-case:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+#clown-gold-case-remaining {
+    font-size: 13px;
+    color: #ccc;
+    margin-top: 8px;
 }
